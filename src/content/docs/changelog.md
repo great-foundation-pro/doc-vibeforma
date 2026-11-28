@@ -7,6 +7,15 @@ This page summarizes the user-facing changes in VibeForma releases. Release note
 
 
 
+## 0.5.11 — 28 November 2026
+
+### Fixed
+- **A cancelled take leaves nothing in the next one.** After a long continuous take was cancelled, the background recognizer kept appending its finished pieces to the shared state, so the next take could insert words from the cancelled phrase. The pieces now belong to their take: only the worker of the running take updates the panel's live text, and the ready signal goes back to the recorder that produced the piece.
+- **The local API token never leaves the host.** With `HTTP_PROXY` set, or a proxy named in the environment, the loopback request could go out through it with the token in the header. The request now always goes straight to `127.0.0.1`; a regression test sets a dead proxy and still gets a 200 from the local stand.
+- **Privacy mode hides the draft.** With the eye on, the panel still showed the recognized draft: only the live text was replaced by the privacy hint. The draft is now drawn through the privacy check both when it appears and when the eye is toggled, and the text comes back when the mode is off.
+- **Settings, onboarding and doctor open with the panel off.** With `hud: false` the tray items wrote flags only the HUD could read, so the windows never opened and the panel could not be brought back. The first such request now raises the panel on demand, once, from any thread.
+- **The log holds no dictated text from the repetition flag.** The reason for a repetition flag included the first 60 characters of the phrase, so a repeated phrase left dictated text in the log even though the README promises otherwise. The reason now carries only the compression ratio and the length of the text.
+
 ## 0.5.10 — 28 November 2026
 
 ### Fixed

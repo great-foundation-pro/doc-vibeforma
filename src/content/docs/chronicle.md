@@ -3,7 +3,7 @@ title: VibeForma chronicle
 description: From the first 0.1.0 release to 0.5.9 — dates, releases and turning points.
 ---
 
-VibeForma appeared on 20 November 2026 and went through thirty-three releases in eight days, from the first sound to 0.5.10. This page is the spine of the blog: a short chronology that every post in the series points back to.
+VibeForma appeared on 20 November 2026 and went through thirty-four releases in eight days, from the first sound to 0.5.11. This page is the spine of the blog: a short chronology that every post in the series points back to.
 
 The release dates are real. The posts were published on 28 November 2026 as a retrospective, assembled from the CHANGELOG, logs and sources rather than written on each release day. That is the honest version: the reader sees both the date of the event and the date of the telling.
 
@@ -54,6 +54,10 @@ Live subtitles of system audio, continuous dictation, confidence and a draft, te
 **0.5.6–0.5.10.** The guard against an invented ending: stop list, VAD, word duration, pace. 0.5.8 fixes the window offset on long takes so the cut does not take real words with it. 0.5.9 makes the start and stop cues audible through the output device and adds invented subtitle credits to the stop list. 0.5.10 plays the start cue after the microphone stream opens, so both cues are heard on every take.
 
 [Post: “To be continued does not follow”](/blog/2026-11-28-10-to-be-continued-does-not-follow/)
+
+## 28 November — the first audit
+
+**0.5.11.** An independent audit of the code — errors, security, functionality, integrity, correctness and description — named ninety-two findings and split them into waves. The first wave closed the four high ones: a cancelled take no longer writes into the next one, the local API token cannot leave the host through a proxy, privacy mode hides a draft that appears while it is on, and the settings window opens with the panel off, as the tray asks. The repetition flag in the log stopped carrying the dictated text.
 
 ## The series
 

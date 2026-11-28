@@ -64,13 +64,13 @@ export const releaseStrip: {
   link: { label: Record<CatalogLocale, string>; href: Record<CatalogLocale, string> };
 } = {
   label: {
-    en: '0.5.7–0.5.10 · new in the last releases',
-    ru: '0.5.7–0.5.10 · новое в последних релизах',
+    en: '0.5.8–0.5.11 · new in the last releases',
+    ru: '0.5.8–0.5.11 · новое в последних релизах',
   },
   chips: [
-    { key: 'recording-cues', label: { en: 'Recording cues are heard on every take', ru: 'Сигналы записи слышны на каждой диктовке' } },
-    { key: 'subtitle-credits', label: { en: 'Invented subtitle credits are cut', ru: 'Выдуманные кредиты субтитров срезаются' } },
-    { key: 'long-take', label: { en: 'A long take keeps its words', ru: 'Длинный заход сохраняет слова' } },
+    { key: 'cancelled-take', label: { en: 'A cancelled take stays out of the next one', ru: 'Отменённая диктовка не попадает в следующую' } },
+    { key: 'local-token', label: { en: 'The local token never leaves the host', ru: 'Локальный токен не покидает хост' } },
+    { key: 'private-draft', label: { en: 'Privacy hides the draft', ru: 'Приватность скрывает черновик' } },
   ],
   link: {
     label: { en: 'All changes', ru: 'Все изменения' },
