@@ -7,6 +7,11 @@ This page summarizes the user-facing changes in VibeForma releases. Release note
 
 
 
+## 0.5.10 — 28 November 2026
+
+### Fixed
+- **The recording cues are heard on every take.** The cue used to play before the capture stream opened; on many devices that opening cut the 160 ms tone to a 40 ms click, so the start and stop beeps seemed to fire at random — about one take in five to ten. The start cue now plays after the microphone stream is open and the device has settled, both cues run on a dedicated player thread so the hotkey never waits on the output device, and a playback that fails is written to the log, with the old beep kept as the fallback. The checkboxes and their defaults are unchanged.
+
 ## 0.5.9 — 28 November 2026
 
 ### Fixed

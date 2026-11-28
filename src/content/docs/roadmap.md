@@ -5,7 +5,7 @@ description: What VibeForma is working on now, next and later — without dates 
 
 The roadmap states direction, not deadlines. Features move when they are ready and accepted, not when a date says so.
 
-## Now — 0.5.9 :badge[Current]{variant=success}
+## Now — 0.5.10 :badge[Current]{variant=success}
 
 The current release is a complete local dictation and file transcription tool:
 
@@ -13,7 +13,7 @@ The current release is a complete local dictation and file transcription tool:
 - recognition quality presets — **Normal (recommended)**, **Accurate** and **Fast** — and local CT2 model folders kept in a list, with a folder that is never deleted on a switch;
 - toggle and hold-to-talk modes, VAD and continuous dictation without the 120-second cap;
 - a guard against invented endings: a trailing "to be continued" line and an invented subtitle credit are cut when the sound does not support them, and a phrase you really said stays;
-- audible start and stop cues through the default output device, with both checkboxes on by default;
+- start and stop cues that play after the microphone stream opens, so they are heard on every take;
 - live subtitles for system audio, and a system-audio take recorded to a WAV with TXT and SRT beside it;
 - a take clock on the panel, text cleanup, doubtful-word highlighting and **Recognize more precisely**;
 - a monitoring panel with streaming, privacy mode, a draft action row and a file progress strip;

@@ -64,11 +64,11 @@ export const releaseStrip: {
   link: { label: Record<CatalogLocale, string>; href: Record<CatalogLocale, string> };
 } = {
   label: {
-    en: '0.5.6–0.5.9 · new in the last releases',
-    ru: '0.5.6–0.5.9 · новое в последних релизах',
+    en: '0.5.7–0.5.10 · new in the last releases',
+    ru: '0.5.7–0.5.10 · новое в последних релизах',
   },
   chips: [
-    { key: 'recording-cues', label: { en: 'Recording cues are heard', ru: 'Сигналы записи слышны' } },
+    { key: 'recording-cues', label: { en: 'Recording cues are heard on every take', ru: 'Сигналы записи слышны на каждой диктовке' } },
     { key: 'subtitle-credits', label: { en: 'Invented subtitle credits are cut', ru: 'Выдуманные кредиты субтитров срезаются' } },
     { key: 'long-take', label: { en: 'A long take keeps its words', ru: 'Длинный заход сохраняет слова' } },
   ],
