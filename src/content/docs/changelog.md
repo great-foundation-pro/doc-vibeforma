@@ -7,6 +7,18 @@ This page summarizes the user-facing changes in VibeForma releases. Release note
 
 
 
+## 0.5.12 — 28 November 2026
+
+### Fixed
+- **File uploads stream, and every error path answers.** The local API no longer reads a whole multipart body into memory: it reaches a temp file in 64 KB reads with the declared limit checked first, the job's copy lives inside the same error boundary as the rest of the request, a cancelled job's copy is removed with the cancel, `DELETE /jobs/` without an id answers 404, a JSON body that is not an object answers 400, a non-ASCII token answers 401, and the rate gate and idle state are claimed in one step before the body is read.
+- **One take, one stop, and the mic test always ends.** The recorder slot is claimed atomically before the device opens, a second stop during an ongoing stop is a no-op, and every exit from a mic test — cancel, error, system take — clears its flag, so the next phrase is not eaten.
+- **A chunk rejected at stop still reaches the words.** When a slow final-pass receiver rejected a piece after `stop()` had drained the buffer, the speech was lost from both the text and the history. `stop()` now waits out an in-flight handoff (4 s, joins included) before finalizing, and a receiver that outlives the wait is reported as a lost chunk, never as kept.
+- **Insertion cannot land in a foreign window.** The selection read is skipped while the modifiers are still held, the foreground window is compared again right before the keystroke, a clipboard holding files or images is never restored with an empty text write, and a paste under a held combo reports `RESULT_COPIED`.
+- **A failed model check no longer says "up to date".** An offline pass leaves the previous state and offer alone and writes no check time; "Not now" clicked during a pass is not overwritten; a rollback that cannot remove an open folder keeps the weights and reports the error.
+- **A hand-edited config cannot crash the app.** Config saves are serialized and use a unique temp name, a locale that is not an object of strings falls back to English, take limits written as strings are coerced, an unusable hotkey rolls back to the default with a log line, a hook command with an unbalanced quote returns False with a status line, the pipe returns exactly one line per read, and a live idle service keeps its status file fresh.
+- **The dictionary and the text rules keep what was confirmed.** The corrections store evicts its oldest pair instead of dropping the new one, a confirmed pair replaces the old entry, a profile term without a replacement inherits the global one, dictionary matches are NFC-normalized and attributed by the matcher, snippets over the limits are refused instead of cut, a dot inside a two-letter abbreviation ("i.e.", "e.g.") no longer starts a sentence, and the last list item keeps its mark.
+- **Updates, the installer, the tray and the MCP tool keep their promise.** The install timeout kills the whole process tree and the install marker decides the outcome; an update keeps a configured CT2 folder or a cached Hugging Face model without downloading the catalog default; the three tray items now carry a `Menu`, so pystray draws the submenus; the MCP transcribe tool writes no sidecar, so a second run over the same source cannot fail.
+
 ## 0.5.11 — 28 November 2026
 
 ### Fixed

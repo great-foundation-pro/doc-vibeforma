@@ -5,7 +5,7 @@ description: What VibeForma is working on now, next and later — without dates 
 
 The roadmap states direction, not deadlines. Features move when they are ready and accepted, not when a date says so.
 
-## Now — 0.5.11 :badge[Current]{variant=success}
+## Now — 0.5.12 :badge[Current]{variant=success}
 
 The current release is a complete local dictation and file transcription tool:
 
@@ -26,6 +26,7 @@ The current release is a complete local dictation and file transcription tool:
 - an MCP server (`mcp.cmd`) that hands an AI agent `vibeforma_capabilities`, `vibeforma_transcribe_file` and `vibeforma_job_status` over stdio;
 - an uninstaller whose `--remove-data` leaves the install folder ready for a fresh install;
 - a first wave of audit fixes — a cancelled take stays out of the next one, the local token never leaves the host, privacy hides the draft, and the tray windows open with the panel off;
+- a second wave of audit fixes — the file API streams uploads and answers every error path, a take is stopped once, a chunk rejected at stop still reaches the words, insertion cannot land in a foreign window, a hand-edited config cannot crash the app, and the dictionary, text rules, updates, installer, tray and MCP tool keep their promise;
 - English and Russian documentation.
 
 ## Next — FormaMind and deeper agent workflows :badge[Next]{variant=note}

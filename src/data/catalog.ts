@@ -64,13 +64,16 @@ export const releaseStrip: {
   link: { label: Record<CatalogLocale, string>; href: Record<CatalogLocale, string> };
 } = {
   label: {
-    en: '0.5.8–0.5.11 · new in the last releases',
-    ru: '0.5.8–0.5.11 · новое в последних релизах',
+    en: '0.5.8–0.5.12 · new in the last releases',
+    ru: '0.5.8–0.5.12 · новое в последних релизах',
   },
   chips: [
     { key: 'cancelled-take', label: { en: 'A cancelled take stays out of the next one', ru: 'Отменённая диктовка не попадает в следующую' } },
     { key: 'local-token', label: { en: 'The local token never leaves the host', ru: 'Локальный токен не покидает хост' } },
     { key: 'private-draft', label: { en: 'Privacy hides the draft', ru: 'Приватность скрывает черновик' } },
+    { key: 'streamed-upload', label: { en: 'The file API streams uploads', ru: 'Файловый API принимает загрузку потоком' } },
+    { key: 'adopted-handoff', label: { en: 'A chunk rejected at stop still reaches the words', ru: 'Кусок, отклонённый при остановке, доходит до текста' } },
+    { key: 'honest-config', label: { en: 'A hand-edited config cannot crash the app', ru: 'Правка config.json вручную не роняет приложение' } },
   ],
   link: {
     label: { en: 'All changes', ru: 'Все изменения' },
