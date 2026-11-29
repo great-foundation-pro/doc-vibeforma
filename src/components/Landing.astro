@@ -24,6 +24,7 @@ const base = isRu ? '/ru' : '';
 const docHref = (path: string) => `${base}${path}`;
 const canonical = isRu ? 'https://vibeforma.pro/ru/' : 'https://vibeforma.pro/';
 const repo = 'https://github.com/FormaMindPro/vibeforma';
+const repoReadme = isRu ? `${repo}/blob/main/README.ru.md` : repo;
 const forma = 'https://formamind.pro';
 const community = 'https://formamind.pro/community/';
 
@@ -630,7 +631,7 @@ const jsonLd = {
             <p class="hero-copy" data-reveal="" set:html={t.hero.copy}></p>
 
             <div class="hero-actions" data-reveal="">
-              <a href="#return" class="btn btn-primary" data-magnetic=""><span>{t.hero.primary}</span></a>
+              <a href={repoReadme} target="_blank" rel="noopener" class="btn btn-primary" data-magnetic=""><span>{t.hero.primary}</span></a>
               <a href={docHref('/introduction/')} class="btn btn-secondary" data-magnetic=""><span>{t.hero.secondary}</span></a>
             </div>
 
