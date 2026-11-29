@@ -17,7 +17,7 @@ The model supports about 99 languages. The recognition menu offers 26 language c
 
 ## How accurate is it?
 
-Accuracy depends on the model, the microphone, the room and the language. The project publishes no accuracy percentage; claims like "99% accurate" are marketing, not measurement. A larger model and a good microphone help more than any setting.
+Accuracy depends on the model, the microphone, the room and the language. The project publishes no accuracy percentage; claims like "99% accurate" are marketing, not measurement. A larger model and a good microphone help more than any setting. For Russian dictation, GigaAM v4 is the second engine to try; Whisper stays the primary engine and the default.
 
 ## Is my voice sent anywhere?
 
@@ -33,7 +33,7 @@ No. VibeForma 0.5.13 is Windows 10/11 only.
 
 ## Can it transcribe audio and video files?
 
-Yes. The same recognition engine takes `mp4`, `mkv`, `mov`, `webm`, `mp3`, `wav`, `m4a`, `m4b`, `ogg` and `flac` files, one at a time, and can walk a folder as a batch. Results are written as TXT, JSON, SRT or VTT. See [File transcription](/file-transcription/).
+Yes. Files are transcribed on Whisper — the same engine handles `mp4`, `mkv`, `mov`, `webm`, `mp3`, `wav`, `m4a`, `m4b`, `ogg` and `flac`, one at a time, and can walk a folder as a batch. Results are written as TXT, JSON, SRT or VTT. See [File transcription](/file-transcription/).
 
 ## Does file transcription need ffmpeg?
 

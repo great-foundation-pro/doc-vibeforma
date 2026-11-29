@@ -5,7 +5,7 @@ description: User-facing changes in every VibeForma release — new features, fi
 
 This page summarizes the user-facing changes in VibeForma releases. Release notes are also published on the GitHub Releases page.
 
-
+VibeForma recognizes speech with two engines: **Whisper** — the primary engine and the default — and **GigaAM v4**, a second engine for Russian and English that works on the CPU. GigaAM arrived in 0.5.13, and every release since keeps both.
 
 ## 0.5.15 — 29 November 2026
 

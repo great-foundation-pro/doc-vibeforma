@@ -5,6 +5,8 @@ description: How VibeForma checks for updates, offers a release, installs it wit
 
 VibeForma checks GitHub Releases in the background and offers a new version. It does not install anything silently unless you explicitly ask it to.
 
+Both speech engines travel with an update: **Whisper**, the primary engine and the default, and **GigaAM v4**, the second engine for Russian and English. The update keeps the engine and the model from your `config.json`; an installation older than 0.5.13 also gets the GigaAM wheels during the update.
+
 ## When checks happen
 
 | Moment | Detail |

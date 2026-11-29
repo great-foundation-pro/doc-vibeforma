@@ -77,6 +77,7 @@ const en = {
   brandTag: '/ voice → form',
   nav: {
     where: 'Where',
+    engines: 'Engines',
     trust: 'Trust',
     plan: 'Plan',
     docs: 'Docs',
@@ -125,6 +126,35 @@ const en = {
       { no: '06', tag: 'Everywhere', title: 'Any app', alt: 'City lights — any app', text: 'Layout does not matter: voice works wherever there is a cursor.' },
     ],
     images: [media.nebula, media.starfield, media.planet, media.wave, media.organic, media.city],
+  },
+  engines: {
+    kicker: 'Two engines — the heart of VibeForma',
+    title: 'Two engines,<br><em>one local machine.</em>',
+    copy: 'Recognition runs on two engines, and both live on your computer: Whisper and GigaAM v4 work offline once their weights are on disk. Whisper is the primary engine and the one we recommend; GigaAM is the second engine, built for Russian and English.',
+    cards: [
+      {
+        no: '01',
+        glyph: 'G',
+        tag: 'Second engine · RU/EN',
+        name: 'GigaAM v4',
+        role: 'The second dictation engine: Russian and English, on the CPU, no CUDA needed.',
+        points: ['v4_rnnt — the more accurate model', 'v4_ctc — the faster model', 'Weights 464 MB, downloaded on the first enable'],
+        href: '/models/',
+        link: 'GigaAM models →',
+        featured: false,
+      },
+      {
+        no: '02',
+        glyph: 'W',
+        tag: 'Primary engine · recommended',
+        name: 'Whisper',
+        role: 'The primary engine and the default for dictation in about 99 languages.',
+        points: ['large-v3-turbo — the default model', 'large-v3, medium and small, switched without a restart', 'Also handles files, history and the local API'],
+        href: '/models/',
+        link: 'Whisper models →',
+        featured: true,
+      },
+    ],
   },
   featured: {
     kicker: 'Two parts of one system',
@@ -196,6 +226,7 @@ const en = {
     productLabel: 'Product',
     product: [
       { label: 'Where text lands', href: '#worlds' },
+      { label: 'Two engines', href: '#engines' },
       { label: 'VibeForma and FormaMind', href: '#water' },
       { label: 'More than dictation', href: '#signal' },
     ],
@@ -236,6 +267,7 @@ const ru = {
   brandTag: '/ голос → форма',
   nav: {
     where: 'Куда',
+    engines: 'Движки',
     trust: 'Доверие',
     plan: 'План',
     docs: 'Документация',
@@ -284,6 +316,35 @@ const ru = {
       { no: '06', tag: 'Везде', title: 'Любое приложение', alt: 'Огни города — любое приложение', text: 'Раскладка не важна: русская речь работает везде, где есть курсор.' },
     ],
     images: [media.nebula, media.starfield, media.planet, media.wave, media.organic, media.city],
+  },
+  engines: {
+    kicker: 'Два движка — сердце VibeForma',
+    title: 'Два движка,<br><em>одна локальная машина.</em>',
+    copy: 'Распознавание идёт двумя движками, и оба живут на вашем компьютере: Whisper и GigaAM v4 работают офлайн, когда веса уже на диске. Для русского языка основной рекомендуемый движок — GigaAM: он лучше и качественнее распознаёт русскую речь. Whisper — основной движок по умолчанию для остальных языков.',
+    cards: [
+      {
+        no: '01',
+        glyph: 'G',
+        tag: 'Рекомендуем для русского · RU/EN',
+        name: 'GigaAM v4',
+        role: 'Основной рекомендуемый движок для русского языка: работает на CPU без CUDA и создан для русской речи.',
+        points: ['v4_rnnt — точнее', 'v4_ctc — быстрее', 'Веса 464 МБ, скачиваются при первом включении'],
+        href: '/models/',
+        link: 'Модели GigaAM →',
+        featured: true,
+      },
+      {
+        no: '02',
+        glyph: 'W',
+        tag: 'Основной движок',
+        name: 'Whisper',
+        role: 'Движок по умолчанию для диктовки примерно на 99 языках.',
+        points: ['large-v3-turbo — модель по умолчанию', 'large-v3, medium и small — смена без перезапуска', 'Также файлы, история и локальный API'],
+        href: '/models/',
+        link: 'Модели Whisper →',
+        featured: false,
+      },
+    ],
   },
   featured: {
     kicker: 'Две части одной системы',
@@ -355,6 +416,7 @@ const ru = {
     productLabel: 'Продукт',
     product: [
       { label: 'Куда попадает текст', href: '#worlds' },
+      { label: 'Два движка', href: '#engines' },
       { label: 'VibeForma и FormaMind', href: '#water' },
       { label: 'Больше, чем диктовка', href: '#signal' },
     ],
@@ -387,6 +449,8 @@ const ru = {
 };
 
 const t = isRu ? ru : en;
+const railEpochs = [...t.epochs];
+railEpochs.splice(3, 0, { id: 'engines', name: isRu ? 'Движки' : 'Engines' });
 const installHref = docHref('/installation/');
 const ogImage = `https://vibeforma.pro/og/${isRu ? 'landing-ru' : 'landing-en'}.jpg`;
 const imageAlt = isRu
@@ -491,6 +555,7 @@ const jsonLd = {
       <a href="#dust" class="logo glitch"><img class="logo-mark" src="/brand/vf-mark-line-white.svg" alt="" width="31" height="31" decoding="async">VibeForma<span>{t.brandTag}</span></a>
       <div class="nav-links">
         <a href="#worlds">{t.nav.where}</a>
+        <a href="#engines">{t.nav.engines}</a>
         <a href="#life">{t.nav.trust}</a>
         <a href="#flight">{t.nav.plan}</a>
         <a href={docHref('/introduction/')}>{t.nav.docs}</a>
@@ -511,6 +576,7 @@ const jsonLd = {
       <div class="nav-menu" id="navMenu">
         <a href="#ignition">{t.hero.secondary}</a>
         <a href="#worlds">{t.nav.where}</a>
+        <a href="#engines">{t.nav.engines}</a>
         <a href="#life">{t.nav.trust}</a>
         <a href="#flight">{t.nav.plan}</a>
         <button id="sndToggleMobile" class="snd-toggle nav-menu-sound" type="button" aria-pressed="false">
@@ -537,7 +603,7 @@ const jsonLd = {
 
     <div id="rail" aria-hidden="true">
       {
-        t.epochs.map((epoch, index) => (
+        railEpochs.map((epoch, index) => (
           <div class:list={['rail-item', { 'is-active': index === 0 }]} data-target={epoch.id}>
             <span>{epoch.name}</span><i></i>
           </div>
@@ -615,6 +681,32 @@ const jsonLd = {
           </div>
 
           <div class="epochs-progress"><span id="epochsBar"></span></div>
+        </div>
+      </section>
+
+      <section class="section engines" id="engines" data-shape="3" data-bg="#06080f" data-glow="#8b7cf0" data-epoch={isRu ? 'Движки' : 'Engines'}>
+        <div class="wrap">
+          <p class="kicker" data-reveal="">{t.engines.kicker}</p>
+          <h2 class="h2 split glitch" set:html={t.engines.title}></h2>
+          <p class="engines-copy" data-reveal="">{t.engines.copy}</p>
+
+          <div class="engines-grid">
+            {
+              t.engines.cards.map((card) => (
+                <article class:list={['engine-card', { 'is-featured': card.featured }]} data-reveal="">
+                  <span class="engine-glyph" aria-hidden="true">{card.glyph}</span>
+                  <span class="engine-no">{card.no}</span>
+                  <span class="engine-tag">{card.tag}</span>
+                  <h3>{card.name}</h3>
+                  <p class="engine-role">{card.role}</p>
+                  <ul>
+                    {card.points.map((point) => <li>{point}</li>)}
+                  </ul>
+                  <a class="engine-link" href={docHref(card.href)}>{card.link}</a>
+                </article>
+              ))
+            }
+          </div>
         </div>
       </section>
 

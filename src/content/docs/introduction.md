@@ -22,7 +22,7 @@ Speaking is faster than typing, but most dictation services send your voice to a
 4. Stop: press the hotkey again, release it in hold mode, or simply pause. After 2 seconds of silence the phrase ends.
 5. The finished text is inserted at the cursor.
 
-Recognition uses faster-whisper, a local implementation of the Whisper model. The recognition language is fixed: what you choose is what the model recognizes, with no automatic guessing. Since 0.5.13 dictation can also run on GigaAM v4, a Russian and English engine that works on the CPU with no CUDA; files and the local API stay on Whisper.
+Recognition uses two engines, switched in the settings or in the tray. Whisper (faster-whisper) is the primary engine and the default — a local implementation of the Whisper model, about 99 languages, and the engine we recommend. GigaAM v4 is the second engine, for Russian and English: it ships with the install and works on the CPU with no CUDA. The recognition language is fixed: what you choose is what the model recognizes, with no automatic guessing. Files and the local API stay on Whisper.
 
 ## What is included
 
@@ -31,7 +31,7 @@ Recognition uses faster-whisper, a local implementation of the Whisper model. Th
 - **A monitoring panel** with the microphone level, VAD indicator, streaming text, a privacy mode and actions for the latest draft.
 - **Nine settings sections**, applied to the running service without a restart.
 - **Four models** — large-v3, large-v3-turbo (default), medium and small — switchable without restarting the app, with rollback if a download fails.
-- **Two engines** — Whisper with four models, and GigaAM v4 for Russian and English on the CPU, chosen in the settings or in the tray.
+- **Two engines** — GigaAM v4 for Russian and English on the CPU, and Whisper with four models — the primary engine and the default; both are chosen in the settings or in the tray.
 - **A dictionary** for terms and replacements, and **snippets** for spoken triggers.
 - **History** — off by default, the last 100 dictations when enabled — and **statistics** that store numbers, never text.
 - **A panel, tray icon and autostart**, one running instance, and rotating logs.

@@ -1,14 +1,33 @@
 ---
 title: Models and languages
-description: The four recognition models, how to switch them without a restart, and how the fixed recognition language works.
+description: The two recognition engines — Whisper and GigaAM — their models, how to switch them without a restart, and how the fixed recognition language works.
 ---
 
-VibeForma keeps one model loaded for the lifetime of the service. You choose the model and the recognition language; the app does not guess either.
+VibeForma has two speech engines. Whisper is the primary engine and the default; GigaAM v4 is a second engine for Russian and English that ships with the install and runs on the CPU. The app keeps the chosen model loaded for the lifetime of the service, and you choose the engine, the model and the recognition language — it guesses none of them.
 
 ![The Model & language tab with the active model, recognition language and interface language.](../../assets/docs/app/settings-model-en.png)
 
 *Settings → Model & language: one active model and the exact recognition language.*
-## The four models
+
+## Two engines
+
+| Engine | Models | Languages | Role |
+|---|---|---|---|
+| GigaAM v4 | `v4_rnnt` (more accurate), `v4_ctc` (faster) | Russian and English | The second dictation engine; works on the CPU. |
+| Whisper | `large-v3-turbo` (default), `large-v3`, `medium`, `small` | about 99 | The primary engine and the default for dictation; also handles files, history re-recognition and the local API. |
+
+Choose the engine in **Settings → Model & language** → **Dictation engine** or in the tray's **Engine** submenu. The switch applies without a restart. GigaAM keeps the recognition language to `ru` and `en`; a language outside them rolls dictation back to Whisper with a notice.
+
+## GigaAM models
+
+| Model | Approximate size | Role |
+|---|---|---|
+| `v4_rnnt` | 464 MB | The more accurate of the two. |
+| `v4_ctc` | 464 MB | The faster one. |
+
+The weights are downloaded on the first enable into `models\gigaam` and then load offline. GigaAM covers dictation only: files, the local HTTP API, history re-recognition and the model manager stay on Whisper, so both models stay in memory when GigaAM is the dictation engine.
+
+## Whisper: the four models
 
 | Model | Approximate size | Role |
 |---|---|---|
@@ -21,6 +40,8 @@ The README benchmark — a 12.5-second phrase, CUDA float16, best of three — i
 
 ## How to choose
 
+- **For dictation in most languages, choose Whisper.** It is the primary engine and the default; `large-v3-turbo` is the model to start with.
+- **For Russian dictation, GigaAM is the second engine to try.** It is made for Russian and English and works on the CPU; files and the local API stay on Whisper.
 - **Start with `large-v3-turbo`.** It is the default for a reason: near-large quality at a fraction of the time.
 - **Choose `large-v3`** when accuracy matters more than latency and the machine can carry 3.1 GB.
 - **Choose `medium` or `small`** when memory, disk or CPU is limited, or when you dictate short phrases and want the lowest latency.
