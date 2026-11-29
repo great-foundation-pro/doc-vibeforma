@@ -3,7 +3,7 @@ title: Settings reference
 description: Every VibeForma setting by section — key, default, values and effect.
 ---
 
-This page lists the settings the 0.5.13 source and documentation name explicitly. A UI setting without a documented key still lives in `config.json`, but this page does not invent a key name for it.
+This page lists the settings the 0.5.14 source and documentation name explicitly. A UI setting without a documented key still lives in `config.json`, but this page does not invent a key name for it.
 
 Defaults are the values a fresh installation writes.
 
@@ -11,7 +11,7 @@ Defaults are the values a fresh installation writes.
 
 | Setting | Key | Default | Values | Effect |
 |---|---|---|---|---|
-| Input device | `input_device` | empty | a device-name fragment | The microphone VibeForma captures. |
+| Input device | `input_device` | empty | a device-name fragment | The microphone VibeForma captures. The row lists the devices, the system default and a saved device that is gone under its own name, and since 0.5.14 it sits on the Recording tab right after the audio source. |
 | Sound source | `audio_source` | `microphone` | `microphone`, `system` | `system` captures the default output through its WASAPI loopback, feeds live subtitles and writes the take to a WAV with TXT and SRT beside it. |
 | Recognition quality | `quality_preset` | `normal` | `normal`, `accurate`, `fast` | The final dictation pass: `normal` — beam 5 with a 0.0 → 0.2 temperature fallback; `accurate` — beam 10 at temperature 0; `fast` — beam 1 at temperature 0. Read at the next final pass, so saving applies without a restart. An old config without the key and an unknown value read as `normal`. File transcription and live subtitles keep their own settings; no separate temperature key exists. |
 | System recordings folder | `system_recordings_dir` | empty | a folder path | **Settings → Recording**: where a system-audio take writes its WAV, TXT and SRT. The field shows the effective path, **Change…** picks a folder and **Default** returns to `Documents\VibeForma\Recordings`; an empty key follows the Documents folder. A date subfolder is created per day. A folder that cannot be written is reported before the take starts. |
@@ -35,6 +35,8 @@ Defaults are the values a fresh installation writes.
 | Other keys | — | fixed | — | `Esc`, `Ctrl+Enter`, `Shift+Insert`, `Ctrl+F`, `Ctrl+S`, `Delete`, `Ctrl+A` are fixed. |
 
 ## Model and language
+
+The engine and its model are one block: the tab grids only the block of the selected engine, so a switch regrids the tab instead of rebuilding the window. Each model row carries the state of its weights under the name — **on disk** for the ones already there, **will be downloaded** for the others — and the settings header prints the acceleration label built from the device and `compute_type` (`CPU float16` on a machine without CUDA).
 
 | Setting | Key | Default | Values | Effect |
 |---|---|---|---|---|

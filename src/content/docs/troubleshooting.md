@@ -95,13 +95,16 @@ If the dialog cannot be shown, the text is copied and a tray notification says s
 
 ## The model did not download
 
-**Likely cause:** no network, a proxy, or insufficient disk space.
+**Likely cause:** no network, a proxy, insufficient disk space, or — before 0.5.14 — a service started under `pythonw` that had no console streams.
 
 1. Check the network and free disk space.
 2. Retry the model switch in **Settings → Model & language**; a failed download rolls back to the previous model.
 3. If a model exists in the shared Hugging Face cache, VibeForma can use it without downloading.
+4. Read the reason: since 0.5.14 a download failure names the model and keeps the model that was working, and a folder that was left half-written is never loaded — the next attempt downloads again.
 
 **Expected:** the progress dialog reaches **done** and dictation works.
+
+Since 0.5.14 a missing model downloads without a console: the Hugging Face and tqdm progress bars no longer break a service started under `pythonw`, the weights go into a temporary folder inside `models/` and become `models/<name>` only when the whole set is there, and GigaAM weights follow the same road. A local model folder that turns out unusable is logged and downloaded again instead of being loaded.
 
 ## Settings do not apply
 

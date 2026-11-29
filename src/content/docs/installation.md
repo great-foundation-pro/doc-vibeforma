@@ -77,6 +77,8 @@ An installation is not a sequence of unrelated writes:
 
 The installer offers a dialog with the four models, their sizes and descriptions. On an unattended run it chooses `large-v3-turbo`; on a CPU-only machine it chooses `small`. On an existing installation the model from `config.json` is kept.
 
+Since 0.5.14 the chosen model downloads without a console: the service runs under `pythonw`, the download no longer writes its progress bars to a stream that is not there, and the weights go into a temporary folder inside `models/` and become `models/<name>` only when the whole set is there — a failed download keeps the previous model and names the failure instead of leaving a half-model behind. GigaAM weights follow the same road. A local model folder that turns out unusable is downloaded again instead of being loaded.
+
 The trade-offs are on [Models and languages](/models/).
 
 ## Install location

@@ -16,7 +16,7 @@ Open it from the tray menu or from the panel. Changes apply to the running servi
 
 The input device, the dictation mode and the timing of a phrase:
 
-- microphone device;
+- microphone device — the device list, the system default and a saved device that is gone kept under its own name, right after the audio source; since 0.5.14 the row lives here, not on the System tab;
 - sound source — microphone or system audio; a system take feeds live subtitles, is recorded to a WAV and gets TXT and SRT beside it;
 - system recordings folder — the field shows the effective path and the **Change…**, **Open** and **Default** buttons act on it; WAV, TXT and SRT go to this folder in a date subfolder, and **Default** returns to `Documents\VibeForma\Recordings` (`system_recordings_dir`, empty means the default);
 - recognition quality — **Normal (recommended)**, **Accurate** or **Fast**; the preset sets the search width and fallback of the final dictation pass, and there is no separate temperature setting;
@@ -38,8 +38,10 @@ Changing the hotkey is protected: an invalid combination is not saved, the new l
 
 ### 3. Model and language
 
+The engine and its model are one block: the tab builds a Whisper block and a GigaAM block once and grids only the block of the selected engine, so a switch regrids the tab instead of rebuilding the window, and an open tab follows it. Under each model name stands the state of its weights — **on disk** for the ones the machine already has, **will be downloaded** for the others. The settings header shows the acceleration the app runs with, built from the device and `compute_type` — `CPU float16` on a machine without CUDA — instead of the bare device name.
+
 - the dictation engine — **Whisper** (the default) or **GigaAM (RU/EN)** (`engine`); the current one is marked, an unavailable one names the reason, and the switch runs in the background;
-- the GigaAM model — `v4_rnnt` (more accurate) or `v4_ctc` (faster) (`gigaam_model`); a failed switch rolls back to the previous name;
+- the GigaAM model — `v4_rnnt` (more accurate) or `v4_ctc` (faster) (`gigaam_model`); a failed switch rolls back to the previous name and names the reason — a download failure with its own notice — and the model that was working stays in place;
 - the recognition model: `large-v3`, `large-v3-turbo`, `medium`, `small` — or a path to a converted CT2 folder;
 - local model folders — a list of CT2 folders with their name, path and validity, **Add folder**, **Use**, **Remove from the list** (the record only, never the files) and **Return to the built-in**; the list is `model_folders`, up to 20, and the current folder is marked;
 - the recognition language: one of 26 codes, fixed, no automatic detection; a hint names a likely other language when the pinned one looks wrong; under GigaAM the menu keeps `ru` and `en` available and names the reason on the other codes, and a fixed language outside them rolls back to Whisper with a notice;
@@ -70,7 +72,7 @@ The panel's transparency (`hud_alpha`), automatic growth (`hud_autogrow`), wheth
 
 ### 9. System
 
-Autostart, update checks and their interval, the manual **Check now** action, the local HTTP API switch and port, the logs folder, diagnostics, and the application version.
+Autostart, update checks and their interval, the manual **Check now** action, the local HTTP API switch and port, the logs folder, diagnostics, and the application version. The microphone row is no longer built here — since 0.5.14 it sits on the Recording tab.
 
 ## Options that live in config.json only
 

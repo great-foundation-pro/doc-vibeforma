@@ -45,14 +45,22 @@ Your model, dictionary, history and `config.json` are preserved.
 
 While the state is `updating`, the hotkey and recording are blocked, so an update cannot collide with a dictation.
 
-## Updating to 0.5.13
+The panel shows the install while it runs: the **Update** button is disabled with an arrow cursor and counts "Updating… mm:ss" from a monotonic mark taken when the install starts, the text is rewritten only when the second changes, and a second click does nothing until the install ends. The state line uses a clocked `states.updating_time` where a translation exists and the plain `states.updating` (as the tray) where it does not.
 
-An update to 0.5.13 replaces the application and runs the same installer, so an existing installation gains the new step: `[step] GigaAM (pip)` installs the wheels of the second dictation engine — torch, torchaudio and their dependencies, about 1.6 GB. The step repeats when an update rolls back.
+The update is handed the model from your settings through `VIBEFORMA_UPDATE_MODEL`, so an install over the archive asks no model question; the installer keeps the model from `config.json`. A model outside the catalog is passed nowhere, because `install.py` refuses a foreign name with exit 1.
 
-- Old installations keep working: the model, dictionary, history and `config.json` are preserved, and dictation stays on Whisper until you choose GigaAM in the settings or the tray.
-- On a `.venv` below Python 3.11 the step is skipped with its own line in `install.log` and everything else installs as before.
-- A failed step never fails the update — the reason is written and dictation stays on Whisper.
-- The GigaAM weights (464 MB) are not downloaded by the update: they arrive the first time you choose and load the engine.
+## An interrupted install is named at the next start
+
+An install that did not finish leaves the marker `.vibeforma-install.json` with `complete: false`. After the tray is attached, the next start reads the marker; when it is incomplete and its version is the running one (a leading `v` is accepted), one warning goes to `service.log` and one tray notification appears. That is the only notice: a completed marker, or a marker of another version, gives none.
+
+## Updating to 0.5.14
+
+An update to 0.5.14 replaces the application and runs the same installer, so the model, dictionary, history and `config.json` are preserved.
+
+- While it installs, the panel's **Update** button is disabled and counts "Updating… mm:ss"; a second click does nothing until the install ends.
+- The update takes the model from your settings, so it does not ask which model to install, and the installer keeps the model from `config.json`.
+- An install interrupted last time is named once in the tray at the next start.
+- An installation that predates 0.5.13 still gets its `[step] GigaAM (pip)` wheels during the update: the installer continues from the step that needs work.
 
 ## Signatures
 
@@ -75,9 +83,9 @@ irm https://raw.githubusercontent.com/FormaMindPro/vibeforma/main/install.ps1 -O
 
 ## Versioning
 
-The current version is 0.5.13. It is shown in the settings window header next to the **Check for updates** button and in `status.json`. Release notes are on the GitHub Releases page.
+The current version is 0.5.14. It is shown in the settings window header next to the **Check for updates** button and in `status.json`. Release notes are on the GitHub Releases page.
 
-The documentation describes version 0.5.13. Pages are updated with the product.
+The documentation describes version 0.5.14. Pages are updated with the product.
 
 ## If an update does not finish
 
