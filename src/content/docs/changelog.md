@@ -7,6 +7,15 @@ This page summarizes the user-facing changes in VibeForma releases. Release note
 
 
 
+## 0.5.15 — 29 November 2026
+
+### Added
+- **The settings header names the active model.** Right after the title and the version, the header reads `GigaAM 4 · RNNT` or `GigaAM 4 · CTC` when dictation runs on GigaAM, `Whisper · Large 3 Turbo`, `Whisper · Large 3`, `Whisper · Medium` or `Whisper · Small` on Whisper, and a local model folder by its own name. The name comes from the live config, so it follows a switch made in the window or in the tray and never claims a model the loader has not switched to yet; the CUDA · language fact stays on the right.
+- **The installer names GigaAM.** The setup wizard now says under the Whisper model list that the GigaAM engine is installed with the app, that its weights are downloaded on the first enable and that it is switched on in Settings › Model & language; the console fallback prints the same line. The wizard still asks only for a Whisper model, because the weights are not part of the install.
+
+### Fixed
+- **The model update button shows its progress.** While a Whisper revision downloads, both **Update** and **Not now** are disabled and the Update button reads "Updating…"; the status line says the model update is downloading instead of calling the service busy, and a click during the download starts nothing. After a success the offer disappears; after a failure the button returns and the status names the reason, with the previous model kept.
+
 ## 0.5.14 — 29 November 2026
 
 ### Added
