@@ -35,7 +35,7 @@ VibeForma может открыть небольшой HTTP API для лока�
 {
   "schema": 2,
   "app": "vibeforma",
-  "version": "0.5.12",
+  "version": "0.5.13",
   "config": "C:\\Users\\you\\AppData\\Local\\VibeForma\\config.json",
   "api": "on",
   "port": 8787,

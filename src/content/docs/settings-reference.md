@@ -3,7 +3,7 @@ title: Settings reference
 description: Every VibeForma setting by section — key, default, values and effect.
 ---
 
-This page lists the settings the 0.5.12 source and documentation name explicitly. A UI setting without a documented key still lives in `config.json`, but this page does not invent a key name for it.
+This page lists the settings the 0.5.13 source and documentation name explicitly. A UI setting without a documented key still lives in `config.json`, but this page does not invent a key name for it.
 
 Defaults are the values a fresh installation writes.
 
@@ -38,10 +38,12 @@ Defaults are the values a fresh installation writes.
 
 | Setting | Key | Default | Values | Effect |
 |---|---|---|---|---|
+| Dictation engine | `engine` | `whisper` | `whisper`, `gigaam` | The engine that dictates. `gigaam` is GigaAM v4 for Russian and English, with the same switch in the tray's **Engine** submenu; the current engine is marked and an unavailable one names its reason. Files, the local HTTP API, history re-recognition and the model manager keep using Whisper, so both models stay in memory (about 0.5 GB more). |
+| GigaAM model | `gigaam_model` | `v4_rnnt` | `v4_rnnt`, `v4_ctc` | `v4_rnnt` is more accurate, `v4_ctc` faster; a failed switch rolls back to the previous name. The weights are 464 MB and are downloaded into `models\gigaam` the first time the engine loads; later loads are offline. |
 | Model | `model` | `large-v3-turbo` | `large-v3`, `large-v3-turbo`, `medium`, `small`, or a path to a CT2 folder | The recognition model. A folder is loaded with `local_files_only`; a broken folder is refused instead of downloading another model. |
 | Local model folders | `model_folders` | empty | up to 20 `{name, path}` records | CT2 folders listed in **Settings → Model & language**; paths are absolute. Validity is `model.bin` present, computed when the list is drawn. A folder is never a deletion target. |
 | Keep the previous model | `model_keep_old` | — | `true` / `false` | Leaves the old model on disk after a switch. Only downloaded models inside `models\` can be removed; an absolute path, a `..` step, another drive or a link leading outside is refused. |
-| Recognition language | `language` | chosen at first run | one of 26 codes | The exact language the model recognizes. No `auto`. |
+| Recognition language | `language` | chosen at first run | one of 26 codes | The exact language the model recognizes. No `auto`. Under `gigaam` the menu keeps `ru` and `en` and names the reason on the other codes; a fixed language outside them rolls back to `whisper` with a notice. |
 | Personal terms | `hotwords` | empty | list of terms | Your terms and the dictionary terms share a 223-token hotword budget on every 30-second window. |
 | Dictation context | `dictation_context` | `false` | `true` / `false` | Adds the previous phrase (tail of 160 characters) and the target window's selected text (up to 400 characters) to `hotwords` for the next take only. Off: nothing is read. |
 

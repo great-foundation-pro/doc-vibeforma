@@ -22,7 +22,7 @@ VibeForma рассчитана на вызов из другой локальн�
 {
   "schema": 2,
   "app": "vibeforma",
-  "version": "0.5.12",
+  "version": "0.5.13",
   "launcher": "C:\\Users\\you\\AppData\\Local\\VibeForma\\run.cmd",
   "python": "C:\\Users\\you\\AppData\\Local\\VibeForma\\.venv\\Scripts\\python.exe",
   "entry": "C:\\Users\\you\\AppData\\Local\\VibeForma\\main.py",

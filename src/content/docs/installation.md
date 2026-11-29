@@ -49,6 +49,21 @@ Before it writes anything, the installer verifies:
 
 The first failing step stops the chain. Every step and the tail of an error go to `%LOCALAPPDATA%\VibeForma\logs\install.log`.
 
+## The GigaAM step
+
+Since 0.5.13 the installer also installs the wheels of the second dictation engine, GigaAM. The step has its own lines in `install.log`:
+
+```
+[step] GigaAM (pip) - torch, torchaudio and the package deps
+   [OK]
+```
+
+- It runs after the base dependencies and needs Python 3.11 or newer on the install's `.venv`, because torch 2.15 ships no wheel for 3.10.
+- Below 3.11 the step is skipped and the log names it: `GigaAM: Python 3.11+ required, step skipped`. The rest of the install goes on and dictation stays on Whisper.
+- A failed step never fails the install: the reason goes to the log, dictation stays on Whisper and the tray names the reason.
+- It asks for about 1.6 GB of disk, which the free-space preflight now counts.
+- It downloads Python wheels only. GigaAM's weights — 464 MB — come from the vendor's CDN the first time the engine is chosen and loads, never during installation, so an installation that keeps Whisper never contacts that CDN.
+
 ## The install is a transaction
 
 An installation is not a sequence of unrelated writes:

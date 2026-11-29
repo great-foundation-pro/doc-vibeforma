@@ -1,9 +1,9 @@
 ---
 title: System requirements
-description: The factual requirements for VibeForma 0.5.12 — Windows version, Python, disk space, GPU, network, audio, file transcription and ports.
+description: The factual requirements for VibeForma 0.5.13 — Windows version, Python, disk space, GPU, network, audio, file transcription and ports.
 ---
 
-These are the checks the installer performs and the facts the application relies on. Numbers come from the 0.5.12 source and installer, not from estimates.
+These are the checks the installer performs and the facts the application relies on. Numbers come from the 0.5.13 source and installer, not from estimates.
 
 ## Operating system
 
@@ -26,6 +26,8 @@ VibeForma is a Windows application. There is no macOS, Linux, iOS or Android ver
 
 The installer stops with an explicit reason if Python is missing or outside the supported range.
 
+The GigaAM step of the installer needs Python 3.11 or newer on the install's `.venv`, because torch 2.15 ships no wheel for 3.10. Below 3.11 the step is skipped with its own line in `install.log` and dictation stays on Whisper; the rest of the install runs on 3.10 as before. The version is read from the `.venv` interpreter, so an update over an old install is judged by the Python that will import the wheels.
+
 ## Disk space
 
 The installer requires free space for the chosen model plus about 4 GB for the application, dependencies and working files.
@@ -38,6 +40,8 @@ The installer requires free space for the chosen model plus about 4 GB for the a
 | `small` | 0.5 GB |
 
 Models are stored in `models\<name>` inside the service folder. If a model already exists in the shared Hugging Face cache, VibeForma can use it instead of downloading again.
+
+Since 0.5.13 the installer also installs the wheels of the second dictation engine, GigaAM: torch, torchaudio and their dependencies take about **1.6 GB**, and the free-space preflight counts them. GigaAM's own weights are 464 MB per model and are not part of the installation — they are downloaded on the first load of the engine into `models\gigaam`.
 
 ## Processor and graphics
 
@@ -55,6 +59,7 @@ The installer does not enforce a RAM figure. Larger models need more memory and 
 | Purpose | When |
 |---|---|
 | Model download | Once, during installation or the first model switch |
+| GigaAM weights | Once, the first time the GigaAM engine loads — 464 MB from the vendor's CDN |
 | Update checks | About 90 seconds after start, then every 2 hours by default, only while idle |
 | Update download | When you accept an update |
 | Recognition | Never — it runs locally |
@@ -99,7 +104,7 @@ No inbound internet port is opened. The API is not reachable from another machin
 | Russian | Full interface and documentation |
 | Other interface languages | Can be added with a locale JSON file; fallback is English |
 
-Recognition is a separate axis: the model supports about 99 languages, while the recognition menu offers 26 language codes.
+Recognition is a separate axis: the model supports about 99 languages, while the recognition menu offers 26 language codes. With GigaAM as the dictation engine the recognition language is limited to `ru` and `en`, the two it understands; a fixed language outside them rolls back to Whisper with a notice.
 
 ## Where to go next
 

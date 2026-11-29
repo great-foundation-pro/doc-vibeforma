@@ -22,7 +22,7 @@ Speaking is faster than typing, but most dictation services send your voice to a
 4. Stop: press the hotkey again, release it in hold mode, or simply pause. After 2 seconds of silence the phrase ends.
 5. The finished text is inserted at the cursor.
 
-Recognition uses faster-whisper, a local implementation of the Whisper model. The recognition language is fixed: what you choose is what the model recognizes, with no automatic guessing.
+Recognition uses faster-whisper, a local implementation of the Whisper model. The recognition language is fixed: what you choose is what the model recognizes, with no automatic guessing. Since 0.5.13 dictation can also run on GigaAM v4, a Russian and English engine that works on the CPU with no CUDA; files and the local API stay on Whisper.
 
 ## What is included
 
@@ -31,6 +31,7 @@ Recognition uses faster-whisper, a local implementation of the Whisper model. Th
 - **A monitoring panel** with the microphone level, VAD indicator, streaming text, a privacy mode and actions for the latest draft.
 - **Nine settings sections**, applied to the running service without a restart.
 - **Four models** — large-v3, large-v3-turbo (default), medium and small — switchable without restarting the app, with rollback if a download fails.
+- **Two engines** — Whisper with four models, and GigaAM v4 for Russian and English on the CPU, chosen in the settings or in the tray.
 - **A dictionary** for terms and replacements, and **snippets** for spoken triggers.
 - **History** — off by default, the last 100 dictations when enabled — and **statistics** that store numbers, never text.
 - **A panel, tray icon and autostart**, one running instance, and rotating logs.
@@ -41,7 +42,7 @@ VibeForma is free and open source under the MIT license.
 
 ## What it does not do
 
-VibeForma 0.5.12 is a local dictation and file transcription tool, not a meeting or media platform:
+VibeForma 0.5.13 is a local dictation and file transcription tool, not a meeting or media platform:
 
 - It runs on Windows only.
 - It does not detect the language automatically; you choose it.

@@ -38,13 +38,15 @@ Changing the hotkey is protected: an invalid combination is not saved, the new l
 
 ### 3. Model and language
 
+- the dictation engine — **Whisper** (the default) or **GigaAM (RU/EN)** (`engine`); the current one is marked, an unavailable one names the reason, and the switch runs in the background;
+- the GigaAM model — `v4_rnnt` (more accurate) or `v4_ctc` (faster) (`gigaam_model`); a failed switch rolls back to the previous name;
 - the recognition model: `large-v3`, `large-v3-turbo`, `medium`, `small` — or a path to a converted CT2 folder;
 - local model folders — a list of CT2 folders with their name, path and validity, **Add folder**, **Use**, **Remove from the list** (the record only, never the files) and **Return to the built-in**; the list is `model_folders`, up to 20, and the current folder is marked;
-- the recognition language: one of 26 codes, fixed, no automatic detection; a hint names a likely other language when the pinned one looks wrong;
+- the recognition language: one of 26 codes, fixed, no automatic detection; a hint names a likely other language when the pinned one looks wrong; under GigaAM the menu keeps `ru` and `en` available and names the reason on the other codes, and a fixed language outside them rolls back to Whisper with a notice;
 - personal terms (`hotwords`) that go into every 30-second recognition window;
 - whether the previous model is kept on disk after a switch — a folder you added is never deleted by a switch.
 
-Changing the model opens a progress dialog with four phases: **download → load → remove → done**. If a dictation is running, the answer is "busy". A failed download or switch rolls back or keeps the model that was in use. A model path is loaded from the folder with `local_files_only`; a folder without `model.bin`, `config.json`, `tokenizer.json` or the vocabulary is refused with a named error instead of downloading another model. A folder added to the local list is refused at once when `model.bin` is missing. Details: [Models and languages](/models/).
+Changing the model opens a progress dialog with four phases: **download → load → remove → done**. If a dictation is running, the answer is "busy". A failed download or switch rolls back or keeps the model that was in use. A model path is loaded from the folder with `local_files_only`; a folder without `model.bin`, `config.json`, `tokenizer.json` or the vocabulary is refused with a named error instead of downloading another model. A folder added to the local list is refused at once when `model.bin` is missing. Details: [Models and languages](/models/). With GigaAM as the dictation engine the Whisper rows, the local model folders and the model-update rows stay usable: they cover files, the local HTTP API and history re-recognition, not dictation.
 
 ### 4. Dictionary
 

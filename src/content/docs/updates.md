@@ -45,6 +45,15 @@ Your model, dictionary, history and `config.json` are preserved.
 
 While the state is `updating`, the hotkey and recording are blocked, so an update cannot collide with a dictation.
 
+## Updating to 0.5.13
+
+An update to 0.5.13 replaces the application and runs the same installer, so an existing installation gains the new step: `[step] GigaAM (pip)` installs the wheels of the second dictation engine — torch, torchaudio and their dependencies, about 1.6 GB. The step repeats when an update rolls back.
+
+- Old installations keep working: the model, dictionary, history and `config.json` are preserved, and dictation stays on Whisper until you choose GigaAM in the settings or the tray.
+- On a `.venv` below Python 3.11 the step is skipped with its own line in `install.log` and everything else installs as before.
+- A failed step never fails the update — the reason is written and dictation stays on Whisper.
+- The GigaAM weights (464 MB) are not downloaded by the update: they arrive the first time you choose and load the engine.
+
 ## Signatures
 
 There is no code-signing certificate and no signed manifest. The release is a plain zip published on GitHub with a `SHA256SUMS` file. VibeForma verifies the checksum, which detects a corrupted download but does not prove who built the archive.
@@ -66,9 +75,9 @@ irm https://raw.githubusercontent.com/FormaMindPro/vibeforma/main/install.ps1 -O
 
 ## Versioning
 
-The current version is 0.5.12. It is shown in the settings window header next to the **Check for updates** button and in `status.json`. Release notes are on the GitHub Releases page.
+The current version is 0.5.13. It is shown in the settings window header next to the **Check for updates** button and in `status.json`. Release notes are on the GitHub Releases page.
 
-The documentation describes version 0.5.12. Pages are updated with the product.
+The documentation describes version 0.5.13. Pages are updated with the product.
 
 ## If an update does not finish
 
