@@ -55,14 +55,16 @@ The update is handed the model from your settings through `VIBEFORMA_UPDATE_MODE
 
 An install that did not finish leaves the marker `.vibeforma-install.json` with `complete: false`. After the tray is attached, the next start reads the marker; when it is incomplete and its version is the running one (a leading `v` is accepted), one warning goes to `service.log` and one tray notification appears. That is the only notice: a completed marker, or a marker of another version, gives none.
 
-## Updating to 0.5.14
+## Updating to 0.5.16
 
-An update to 0.5.14 replaces the application and runs the same installer, so the model, dictionary, history and `config.json` are preserved.
+An update to 0.5.16 replaces the application and runs the same installer, so the model, dictionary, history and `config.json` are preserved.
 
 - While it installs, the panel's **Update** button is disabled and counts "Updating… mm:ss"; a second click does nothing until the install ends.
+- The settings header shows the work too: the check button reads "Checking for updates…" or "Downloading…", and the status row carries a spinning arc and the install's clock.
 - The update takes the model from your settings, so it does not ask which model to install, and the installer keeps the model from `config.json`.
 - An install interrupted last time is named once in the tray at the next start.
 - An installation that predates 0.5.13 still gets its `[step] GigaAM (pip)` wheels during the update: the installer continues from the step that needs work.
+- After the restart the settings header names the active model in a plate in the middle, with the device that engine really uses under the name.
 
 ## Signatures
 
@@ -85,9 +87,9 @@ irm https://raw.githubusercontent.com/FormaMindPro/vibeforma/main/install.ps1 -O
 
 ## Versioning
 
-The current version is 0.5.14. It is shown in the settings window header next to the **Check for updates** button and in `status.json`. Release notes are on the GitHub Releases page.
+The current version is 0.5.16. It is shown in the settings window header next to the **Check for updates** button and in `status.json`. Release notes are on the GitHub Releases page.
 
-The documentation describes version 0.5.14. Pages are updated with the product.
+The documentation describes version 0.5.16. Pages are updated with the product.
 
 ## If an update does not finish
 

@@ -3,7 +3,7 @@ title: Settings reference
 description: Every VibeForma setting by section — key, default, values and effect.
 ---
 
-This page lists the settings the 0.5.14 source and documentation name explicitly. A UI setting without a documented key still lives in `config.json`, but this page does not invent a key name for it.
+This page lists the settings the 0.5.16 source and documentation name explicitly. A UI setting without a documented key still lives in `config.json`, but this page does not invent a key name for it.
 
 Defaults are the values a fresh installation writes.
 
@@ -36,7 +36,7 @@ Defaults are the values a fresh installation writes.
 
 ## Model and language
 
-The engine and its model are one block: the tab grids only the block of the selected engine, so a switch regrids the tab instead of rebuilding the window. Each model row carries the state of its weights under the name — **on disk** for the ones already there, **will be downloaded** for the others — and the settings header prints the acceleration label built from the device and `compute_type` (`CPU float16` on a machine without CUDA).
+The engine and its model are one block: the tab grids only the block of the selected engine, so a switch regrids the tab instead of rebuilding the window. Each model row carries the state of its weights under the name — **on disk** for the ones already there, **will be downloaded** for the others — and the settings header puts the active engine and model in a plate in the middle, with the device that engine really uses and the pinned language under the name (`CPU · Russian` on GigaAM, `CUDA float16 · Russian` on Whisper; the line asks torch for GigaAM and CTranslate2 for Whisper).
 
 | Setting | Key | Default | Values | Effect |
 |---|---|---|---|---|
