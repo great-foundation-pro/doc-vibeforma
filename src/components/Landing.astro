@@ -10,6 +10,7 @@ import organic from '../assets/landing/05-organic.jpg';
 import city from '../assets/landing/06-city.jpg';
 import water from '../assets/landing/featured-water.jpg';
 import silhouette from '../assets/landing/trust-silhouette.jpg';
+import gigaTree from '../assets/landing/giga-tree.png';
 import { catalog, catalogCopy, catalogIntro, releaseStrip } from '../data/catalog';
 import type { CatalogLocale } from '../data/catalog';
 
@@ -107,6 +108,22 @@ const en = {
     metaRightLabel: 'Openness',
     metaRight: 'MIT sources<br>One-command install',
     scroll: 'Start with voice',
+  },
+  giga: {
+    kicker: 'Release "Giga"',
+    title: 'GigaAM',
+    sub: 'The Russian speech engine',
+    copy: 'GigaAM v4 hears Russian more clearly than Whisper and runs on your own CPU — no graphics card, no network, no account. It is the second engine of VibeForma and the first choice for Russian dictation.',
+    family: 'Giga family',
+    familyNote: 'speech is GigaAM, text is GigaChat',
+    brand: 'GigaChat',
+    stats: [
+      { value: '464 MB', label: 'GigaAM weights' },
+      { value: 'CPU', label: 'no CUDA' },
+      { value: 'RU · EN', label: 'two languages' },
+    ],
+    primary: 'Install',
+    secondary: 'GigaAM models',
   },
   statement: {
     kicker: 'Thought is not interrupted',
@@ -229,6 +246,7 @@ const en = {
     tagline: 'voice → form',
     productLabel: 'Product',
     product: [
+      { label: 'Release "Giga"', href: '#giga' },
       { label: 'Where text lands', href: '#worlds' },
       { label: 'Two engines', href: '#engines' },
       { label: 'VibeForma and FormaMind', href: '#water' },
@@ -300,6 +318,22 @@ const ru = {
     metaRightLabel: 'Открытость',
     metaRight: 'Исходники под лицензией MIT<br>Установка одной командой',
     scroll: 'Начни с голоса',
+  },
+  giga: {
+    kicker: 'Релиз «Гига»',
+    title: 'GigaAM',
+    sub: 'Русский движок распознавания речи',
+    copy: 'GigaAM v4 слышит русскую речь лучше и чище Whisper и считает прямо на вашем процессоре — без видеокарты, сети и аккаунта. Это второй движок VibeForma и главный выбор для русской диктовки.',
+    family: 'Семейство Giga',
+    familyNote: 'речь — GigaAM, текст — GigaChat',
+    brand: 'GigaChat',
+    stats: [
+      { value: '464 МБ', label: 'веса GigaAM' },
+      { value: 'CPU', label: 'без CUDA' },
+      { value: 'RU · EN', label: 'два языка' },
+    ],
+    primary: 'Установить',
+    secondary: 'Модели GigaAM',
   },
   statement: {
     kicker: 'Мысль не прерывается',
@@ -422,6 +456,7 @@ const ru = {
     tagline: 'голос → форма',
     productLabel: 'Продукт',
     product: [
+      { label: 'Релиз «Гига»', href: '#giga' },
       { label: 'Куда попадает текст', href: '#worlds' },
       { label: 'Два движка', href: '#engines' },
       { label: 'VibeForma и FormaMind', href: '#water' },
@@ -457,7 +492,8 @@ const ru = {
 
 const t = isRu ? ru : en;
 const railEpochs = [...t.epochs];
-railEpochs.splice(3, 0, { id: 'engines', name: isRu ? 'Движки' : 'Engines' });
+railEpochs.splice(1, 0, { id: 'giga', name: isRu ? 'Гига' : 'Giga' });
+railEpochs.splice(4, 0, { id: 'engines', name: isRu ? 'Движки' : 'Engines' });
 const installHref = docHref('/installation/');
 const ogImage = `https://vibeforma.pro/og/${isRu ? 'landing-ru' : 'landing-en'}.jpg`;
 const imageAlt = isRu
@@ -670,6 +706,42 @@ const jsonLd = {
               <span class="meta-value" set:html={t.hero.metaRight}></span>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section class="section giga" id="giga" data-shape="0" data-bg="#04100b" data-glow="#4ff0a8" data-epoch={isRu ? 'Гига' : 'Giga'}>
+        <div class="giga-media" aria-hidden="true">
+          <Image src={gigaTree} alt="" loading="lazy" widths={[960, 1440, 2048]} sizes="100vw" />
+        </div>
+        <div class="wrap giga-wrap">
+          <div class="giga-brand" data-reveal="">
+            <span class="giga-own">
+              <img class="giga-logo" src="/brand/vf-mark-icon-128.png" alt="" width="36" height="36" loading="lazy" decoding="async">
+              <span class="giga-brand-name">VibeForma</span>
+            </span>
+            <span class="giga-gigachat">{t.giga.brand}</span>
+          </div>
+
+          <div class="giga-copy">
+            <p class="kicker" data-reveal="">{t.giga.kicker}</p>
+            <h2 class="giga-title split glitch" data-reveal="" set:html={t.giga.title}></h2>
+            <p class="giga-sub" data-reveal="">{t.giga.sub}</p>
+            <p class="giga-text" data-reveal="">{t.giga.copy}</p>
+            <div class="giga-actions" data-reveal="">
+              <a href={repoReadme} target="_blank" rel="noopener" class="btn btn-primary" data-magnetic=""><span>{t.giga.primary}</span></a>
+              <a href={docHref('/models/')} class="btn btn-secondary" data-magnetic=""><span>{t.giga.secondary}</span></a>
+            </div>
+            <dl class="giga-stats" data-reveal="">
+              {t.giga.stats.map((item) => (
+                <div>
+                  <dt>{item.value}</dt>
+                  <dd>{item.label}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+
+          <p class="giga-family" data-reveal=""><span>{t.giga.family}</span> · {t.giga.familyNote}</p>
         </div>
       </section>
 
