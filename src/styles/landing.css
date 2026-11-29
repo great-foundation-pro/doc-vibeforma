@@ -1648,6 +1648,64 @@ border-color: rgba(91, 233, 255, 0.42);
 color: var(--pulse);
 border-color: rgba(91, 233, 255, 0.55);
 }
+.install-github {
+display: inline-flex;
+align-items: center;
+gap: 8px;
+font-family: var(--mono);
+font-size: 10px;
+letter-spacing: 0.2em;
+text-transform: uppercase;
+color: var(--muted);
+background: var(--surface);
+border: 1px solid var(--line);
+border-radius: 8px;
+padding: 13px 16px;
+transition: color 0.5s var(--ease), border-color 0.5s var(--ease);
+}
+.install-github:hover {
+color: var(--pulse);
+border-color: rgba(91, 233, 255, 0.42);
+}
+.install-github svg {
+flex: none;
+}
+.hero-install {
+margin-top: 24px;
+}
+.hero-release {
+display: inline-flex;
+align-items: center;
+justify-content: center;
+gap: 10px;
+max-width: 100%;
+margin-top: 20px;
+font-family: var(--mono);
+font-size: 10px;
+letter-spacing: 0.1em;
+color: var(--faint);
+text-decoration: none;
+flex-wrap: wrap;
+transition: color 0.4s var(--ease);
+}
+.hero-release-tag {
+border: 1px solid rgba(91, 233, 255, 0.35);
+border-radius: 999px;
+padding: 3px 10px;
+color: var(--pulse);
+letter-spacing: 0.14em;
+}
+.hero-release-text {
+font-size: 11px;
+letter-spacing: 0.1em;
+text-transform: uppercase;
+}
+.hero-release-arrow {
+color: var(--pulse);
+}
+.hero-release:hover .hero-release-text {
+color: var(--muted);
+}
 .install-note {
 margin-top: 16px;
 font-family: var(--mono);
