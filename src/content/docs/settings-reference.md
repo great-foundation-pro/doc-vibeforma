@@ -3,7 +3,7 @@ title: Settings reference
 description: Every VibeForma setting by section — key, default, values and effect.
 ---
 
-This page lists the settings the 0.5.16 source and documentation name explicitly. A UI setting without a documented key still lives in `config.json`, but this page does not invent a key name for it.
+This page lists the settings the 0.5.18 source and documentation name explicitly. A UI setting without a documented key still lives in `config.json`, but this page does not invent a key name for it.
 
 Defaults are the values a fresh installation writes.
 
@@ -36,16 +36,16 @@ Defaults are the values a fresh installation writes.
 
 ## Model and language
 
-The engine and its model are one block: the tab grids only the block of the selected engine, so a switch regrids the tab instead of rebuilding the window. Each model row carries the state of its weights under the name — **on disk** for the ones already there, **will be downloaded** for the others — and the settings header puts the active engine and model in a plate in the middle, with the device that engine really uses and the pinned language under the name (`CPU · Russian` on GigaAM, `CUDA float16 · Russian` on Whisper; the line asks torch for GigaAM and CTranslate2 for Whisper).
+The engine and its model are one block: the tab shows a Whisper list and a GigaAM list, marks the model each engine will use, and lists the others with their size. The settings header puts the active engine and model in a plate in the middle, with the device that engine really uses and the pinned language under the name (`CPU · Russian` on GigaAM, `CUDA float16 · Russian` on Whisper; the line asks torch for GigaAM and CTranslate2 for Whisper).
 
 | Setting | Key | Default | Values | Effect |
 |---|---|---|---|---|
-| Dictation engine | `engine` | `whisper` | `whisper`, `gigaam` | The engine that dictates. `whisper` is the primary engine and the default. `gigaam` is GigaAM v4 for Russian and English — the second engine to try for Russian dictation — with the same switch in the tray's **Engine** submenu; the current engine is marked and an unavailable one names its reason. Files, the local HTTP API, history re-recognition and the model manager keep using Whisper, so both models stay in memory (about 0.5 GB more). |
-| GigaAM model | `gigaam_model` | `v4_rnnt` | `v4_rnnt`, `v4_ctc` | `v4_rnnt` is more accurate, `v4_ctc` faster; a failed switch rolls back to the previous name. The weights are 464 MB and are downloaded into `models\gigaam` the first time the engine loads; later loads are offline. |
-| Model | `model` | `large-v3-turbo` | `large-v3`, `large-v3-turbo`, `medium`, `small`, or a path to a CT2 folder | The recognition model. A folder is loaded with `local_files_only`; a broken folder is refused instead of downloading another model. |
+| Dictation engine | `engine` | `whisper` | `whisper`, `gigaam` | The engine that dictates. `whisper` is the primary engine and the default. `gigaam` is the second engine — Russian and English on the v4 checkpoints, 21 languages on Multilingual-v2 — with the same switch in the tray's **Engine** submenu; the current engine is marked and an unavailable one names its reason. Dictation, files and the local HTTP API run on the active engine; history re-recognition uses it on a GigaAM-only install and Whisper where it is installed. |
+| GigaAM model | `gigaam_model` | `v4_rnnt` | `v4_rnnt`, `v4_ctc`, `multilingual_v2_rnnt` | `v4_rnnt` is more accurate, `v4_ctc` faster, and `multilingual_v2_rnnt` covers 21 languages; a failed switch rolls back to the previous name. The weights are 464 MB for a v4 checkpoint and 1.57 GB for Multilingual-v2, downloaded into `models\gigaam` with a progress window and Cancel; later loads are offline. One GigaAM model lives on disk. |
+| Model | `model` | `large-v3-turbo` | `large-v3`, `large-v3-turbo`, `medium`, `small`, or a path to a CT2 folder | The active Whisper model. A folder is loaded with `local_files_only`; a broken folder is refused instead of downloading another model. One Whisper model lives on disk, and the pair with GigaAM is at most two models in total. |
 | Local model folders | `model_folders` | empty | up to 20 `{name, path}` records | CT2 folders listed in **Settings → Model & language**; paths are absolute. Validity is `model.bin` present, computed when the list is drawn. A folder is never a deletion target. |
 | Keep the previous model | `model_keep_old` | — | `true` / `false` | Leaves the old model on disk after a switch. Only downloaded models inside `models\` can be removed; an absolute path, a `..` step, another drive or a link leading outside is refused. |
-| Recognition language | `language` | chosen at first run | one of 26 codes | The exact language the model recognizes. No `auto`. Under `gigaam` the menu keeps `ru` and `en` and names the reason on the other codes; a fixed language outside them rolls back to `whisper` with a notice. |
+| Recognition language | `language` | chosen at first run | one of 26 codes under `whisper`, the checkpoint's set under `gigaam` | The exact language the model recognizes. No `auto`. Under `gigaam` the menu offers exactly the chosen checkpoint's languages (ru/en on v4, 21 on Multilingual-v2); a fixed language outside the set rolls back to `whisper` with a notice. |
 | Personal terms | `hotwords` | empty | list of terms | Your terms and the dictionary terms share a 223-token hotword budget on every 30-second window. |
 | Dictation context | `dictation_context` | `false` | `true` / `false` | Adds the previous phrase (tail of 160 characters) and the target window's selected text (up to 400 characters) to `hotwords` for the next take only. Off: nothing is read. |
 

@@ -15,7 +15,7 @@ Open PowerShell and run:
 irm https://raw.githubusercontent.com/FormaMindPro/vibeforma/main/install.ps1 | iex
 ```
 
-The script finds Python, downloads the latest released build, installs it, downloads the model and starts the service.
+The script finds Python, downloads the latest released build, installs it, downloads the chosen models and starts the service.
 
 Only released builds are installed. If there is no release archive, the bootstrap stops with a reason instead of silently substituting the `main` branch.
 
@@ -23,11 +23,13 @@ Only released builds are installed. If there is no release archive, the bootstra
 
 | Parameter | Values | What it does |
 |---|---|---|
-| `-Model` | `large-v3`, `large-v3-turbo`, `medium`, `small` | Chooses the recognition model instead of asking. |
+| `-Model` | `large-v3`, `large-v3-turbo`, `medium`, `small` | Sets the active Whisper model instead of asking. |
 | `-Target` | a directory path | Installs into this directory instead of `%LOCALAPPDATA%\VibeForma`. |
 | `-Cpu` | flag | Forces the CPU (int8) profile instead of trying CUDA. |
 | `-DryRun` | flag | Runs checks and prints the plan without changing anything. |
 | `-NoRun` | flag | Installs without starting the service. |
+
+The installer itself (`install.py`) also takes `--models` — at most one model id per engine, comma-separated (`large-v3-turbo,v4_rnnt`) — and `--input-device`, a device name or its fragment; either one closes the window.
 
 To pass parameters, save the script first:
 
@@ -43,7 +45,7 @@ Before it writes anything, the installer verifies:
 - Windows 10 build 1809 or newer.
 - x64 or ARM64 architecture.
 - Python 3.10–3.14.
-- Free disk space for the model plus about 4 GB.
+- Free disk space for the chosen models plus about 4 GB.
 - The target directory: empty, an existing VibeForma installation, or a folder with the installation marker.
 - That the target is not a system directory, `Program Files`, a drive root or the root of the user profile.
 
@@ -51,7 +53,7 @@ The first failing step stops the chain. Every step and the tail of an error go t
 
 ## The GigaAM step
 
-Since 0.5.13 the installer also installs the wheels of the second dictation engine, GigaAM. The step has its own lines in `install.log`:
+Since 0.5.13 the installer also installs the wheels of the second engine, GigaAM. The step has its own lines in `install.log`:
 
 ```
 [step] GigaAM (pip) - torch, torchaudio and the package deps
@@ -59,10 +61,10 @@ Since 0.5.13 the installer also installs the wheels of the second dictation engi
 ```
 
 - It runs after the base dependencies and needs Python 3.11 or newer on the install's `.venv`, because torch 2.15 ships no wheel for 3.10.
-- Below 3.11 the step is skipped and the log names it: `GigaAM: Python 3.11+ required, step skipped`. The rest of the install goes on and dictation stays on Whisper.
-- A failed step never fails the install: the reason goes to the log, dictation stays on Whisper and the tray names the reason.
+- Below 3.11 the step is skipped and the log names it: `GigaAM: Python 3.11+ required, step skipped`. The rest of the install goes on, the engine is left out, and a Whisper model, where selected, keeps working.
+- A failed step never fails the install: the reason goes to the log, the engine is left out and the tray names the reason.
 - It asks for about 1.6 GB of disk, which the free-space preflight now counts.
-- It downloads Python wheels only. GigaAM's weights — 464 MB — come from the vendor's CDN the first time the engine is chosen and loads, never during installation, so an installation that keeps Whisper never contacts that CDN.
+- It downloads Python wheels only. GigaAM's weights — 464 MB for a v4 checkpoint, 1.57 GB for Multilingual-v2 — are downloaded separately by the model step, with a progress window and a working Cancel, when a GigaAM checkpoint is selected.
 
 ## The install is a transaction
 
@@ -75,9 +77,9 @@ An installation is not a sequence of unrelated writes:
 
 ## Choosing a model
 
-The installer offers a dialog with the four models, their sizes and descriptions. On an unattended run it chooses `large-v3-turbo`; on a CPU-only machine it chooses `small`. On an existing installation the model from `config.json` is kept.
+The installer window shows one dropdown per engine — Whisper: `large-v3`, `large-v3-turbo`, `medium`, `small`; GigaAM: `v4_rnnt`, `v4_ctc`, `multilingual_v2_rnnt` — with "Do not download" in each list, plus the default microphone and the recognition language. `large-v3-turbo` and `v4_rnnt` are preselected on any machine; on a CPU-only machine the window recommends `small` without changing the tick. Both lists empty is refused: at least one model of either engine is required. Leaving Whisper out is a legal setup — the active engine becomes GigaAM — and so is leaving GigaAM out. On an existing installation the model from `config.json` is kept.
 
-Since 0.5.14 the chosen model downloads without a console: the service runs under `pythonw`, the download no longer writes its progress bars to a stream that is not there, and the weights go into a temporary folder inside `models/` and become `models/<name>` only when the whole set is there — a failed download keeps the previous model and names the failure instead of leaving a half-model behind. GigaAM weights follow the same road. A local model folder that turns out unusable is downloaded again instead of being loaded.
+Since 0.5.14 the chosen model downloads without a console: the service runs under `pythonw`, the download no longer writes its progress bars to a stream that is not there, and the weights go into a temporary folder inside `models/` and become `models/<name>` only when the whole set is there — a failed download keeps the previous model and names the failure instead of leaving a half-model behind. GigaAM weights follow the same road, through the product's own store with a progress window and a Cancel button. A local model folder that turns out unusable is downloaded again instead of being loaded. One model per engine stays on disk and two in total: a reinstall over two downloaded models refuses a third one by name and says what to delete.
 
 The trade-offs are on [Models and languages](/models/).
 

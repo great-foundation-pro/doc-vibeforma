@@ -1,9 +1,9 @@
 ---
 title: System requirements
-description: The factual requirements for VibeForma 0.5.13 — Windows version, Python, disk space, GPU, network, audio, file transcription and ports.
+description: The factual requirements for VibeForma 0.5.18 — Windows version, Python, disk space, GPU, network, audio, file transcription and ports.
 ---
 
-These are the checks the installer performs and the facts the application relies on. Numbers come from the 0.5.13 source and installer, not from estimates.
+These are the checks the installer performs and the facts the application relies on. Numbers come from the 0.5.18 source and installer, not from estimates.
 
 ## Operating system
 
@@ -30,18 +30,24 @@ The GigaAM step of the installer needs Python 3.11 or newer on the install's `.v
 
 ## Disk space
 
-The installer requires free space for the chosen model plus about 4 GB for the application, dependencies and working files.
+The installer requires free space for the chosen models plus about 4 GB for the application, dependencies and working files. One model per engine is the rule: at most one Whisper checkpoint and one GigaAM checkpoint live on disk, two models in total.
 
-| Model | Approximate size |
+| Whisper model | Approximate size |
 |---|---|
 | `large-v3` | 3.1 GB |
 | `large-v3-turbo` (default) | 1.6 GB |
 | `medium` | 1.5 GB |
 | `small` | 0.5 GB |
 
-Models are stored in `models\<name>` inside the service folder. If a model already exists in the shared Hugging Face cache, VibeForma can use it instead of downloading again.
+| GigaAM checkpoint | Approximate size |
+|---|---|
+| `v4_rnnt` (default) | 464 MB |
+| `v4_ctc` | 464 MB |
+| `multilingual_v2_rnnt` | 1.57 GB |
 
-Since 0.5.13 the installer also installs the wheels of the second dictation engine, GigaAM: torch, torchaudio and their dependencies take about **1.6 GB**, and the free-space preflight counts them. GigaAM's own weights are 464 MB per model and are not part of the installation — they are downloaded on the first load of the engine into `models\gigaam`.
+Models are stored in `models\<name>` inside the service folder; GigaAM checkpoints live in `models\gigaam`. If a Whisper model already exists in the shared Hugging Face cache, VibeForma can use it instead of downloading again.
+
+Since 0.5.13 the installer also installs the wheels of the second dictation engine, GigaAM: torch, torchaudio and their dependencies take about **1.6 GB**, and the free-space preflight counts them. GigaAM's own weights are not part of the installation: they are downloaded into `models\gigaam` when the checkpoint is chosen — 464 MB for a v4 checkpoint, 1.57 GB for Multilingual-v2 — through the product's own store, with a progress window and Cancel. The preflight sums the models chosen in the installer before the first write.
 
 ## Processor and graphics
 
@@ -59,7 +65,7 @@ The installer does not enforce a RAM figure. Larger models need more memory and 
 | Purpose | When |
 |---|---|
 | Model download | Once, during installation or the first model switch |
-| GigaAM weights | Once, the first time the GigaAM engine loads — 464 MB from the vendor's CDN |
+| GigaAM weights | Once, when a checkpoint is chosen — 464 MB for v4, 1.57 GB for Multilingual-v2, from the vendor's CDN |
 | Update checks | About 90 seconds after start, then every 2 hours by default, only while idle |
 | Update download | When you accept an update |
 | Recognition | Never — it runs locally |
@@ -84,7 +90,7 @@ After the model is on disk, dictation works offline.
 | Storage | Local fixed or removable disks; UNC shares are refused |
 | Parallelism | One file at a time; dictation has priority |
 
-Long files run through the batched inference path on the same loaded model; short files and dictation stay sequential. The file-mode keys are listed on [Settings reference](/settings-reference/).
+Long files run through the batched inference path on the same loaded model on Whisper; on GigaAM a file is cut into 30-second cues. Short files and dictation stay sequential. The file-mode keys are listed on [Settings reference](/settings-reference/).
 
 ## Ports
 
@@ -104,7 +110,7 @@ No inbound internet port is opened. The API is not reachable from another machin
 | Russian | Full interface and documentation |
 | Other interface languages | Can be added with a locale JSON file; fallback is English |
 
-Recognition is a separate axis: the model supports about 99 languages, while the recognition menu offers 26 language codes. With GigaAM as the dictation engine the recognition language is limited to `ru` and `en`, the two it understands; a fixed language outside them rolls back to Whisper with a notice.
+Recognition is a separate axis. Whisper supports about 99 languages, while the recognition menu offers 26 language codes. GigaAM is bounded by its checkpoint: `v4_rnnt` and `v4_ctc` take `ru` and `en`, `multilingual_v2_rnnt` takes 21 languages (ru, en, kk, ky, uz, be, fr, es, ba, ka, hy, ro, tk, az, tg, de, it, nl, pl, pt, tt). A pinned language outside the chosen checkpoint's set refuses the switch to GigaAM and keeps Whisper, naming the reason; a GigaAM-only install names its own state.
 
 ## Where to go next
 

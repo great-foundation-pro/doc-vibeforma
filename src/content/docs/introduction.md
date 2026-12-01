@@ -22,16 +22,17 @@ Speaking is faster than typing, but most dictation services send your voice to a
 4. Stop: press the hotkey again, release it in hold mode, or simply pause. After 2 seconds of silence the phrase ends.
 5. The finished text is inserted at the cursor.
 
-Recognition uses two engines, switched in the settings or in the tray. Whisper (faster-whisper) is the primary engine and the default — a local implementation of the Whisper model, about 99 languages, and the engine we recommend. GigaAM v4 is the second engine, for Russian and English: it ships with the install and works on the CPU with no CUDA. The recognition language is fixed: what you choose is what the model recognizes, with no automatic guessing. Files and the local API stay on Whisper.
+Recognition uses two engines, switched in the settings or in the tray. Whisper (faster-whisper) is the primary engine and the default — a local implementation of the Whisper model, about 99 languages, and the engine we recommend. GigaAM is the second engine: `v4_rnnt` and `v4_ctc` for Russian and English, and `multilingual_v2_rnnt` for 21 languages. It ships with the install and works on the CPU with no CUDA. The recognition language is fixed: what you choose is what the model recognizes, with no automatic guessing. Files, the local API and history re-recognition run on the active engine, and one model per engine is the rule.
 
 ## What is included
 
 - **Dictation** in toggle or hold-to-talk mode, with voice activity detection, continuous dictation cut on pauses (the 120-second phrase limit applies only when `continuous` is off) and `Esc` to cancel.
-- **File transcription** of audio and video on the same local engine, including folder batches, four output formats and a progress strip in the panel.
+- **File transcription** of audio and video on the active engine, including folder batches, four output formats and a progress strip in the panel.
 - **A monitoring panel** with the microphone level, VAD indicator, streaming text, a privacy mode and actions for the latest draft.
 - **Nine settings sections**, applied to the running service without a restart.
-- **Four models** — large-v3, large-v3-turbo (default), medium and small — switchable without restarting the app, with rollback if a download fails.
-- **Two engines** — GigaAM v4 for Russian and English on the CPU, and Whisper with four models — the primary engine and the default; both are chosen in the settings or in the tray.
+- **Four Whisper models** — large-v3, large-v3-turbo (default), medium and small — switchable without restarting the app, with rollback if a download fails.
+- **Three GigaAM checkpoints** — v4_rnnt (default), v4_ctc and multilingual_v2_rnnt — one per install, downloaded with a progress window and Cancel.
+- **Two engines, one model each** — Whisper as the primary engine and the default, and GigaAM on the CPU for Russian and English or across 21 languages; both are chosen in the settings or in the tray.
 - **A dictionary** for terms and replacements, and **snippets** for spoken triggers.
 - **History** — off by default, the last 100 dictations when enabled — and **statistics** that store numbers, never text.
 - **A panel, tray icon and autostart**, one running instance, and rotating logs.
@@ -42,7 +43,7 @@ VibeForma is free and open source under the MIT license.
 
 ## What it does not do
 
-VibeForma 0.5.13 is a local dictation and file transcription tool, not a meeting or media platform:
+VibeForma 0.5.18 is a local dictation and file transcription tool, not a meeting or media platform:
 
 - It runs on Windows only.
 - It does not detect the language automatically; you choose it.

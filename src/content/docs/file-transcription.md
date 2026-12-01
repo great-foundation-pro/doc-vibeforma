@@ -3,7 +3,7 @@ title: File transcription
 description: Transcribe audio and video files locally — single files, folder batches, the queue and dictation priority, the panel progress strip, limits and where results land.
 ---
 
-File transcription is the second input of the same recognition engine: instead of a microphone, VibeForma takes a path. It takes one file at a time or a whole folder as a batch, with a live progress strip in the panel. Everything stays on this computer — no cloud, no upload and no external `ffmpeg` binary.
+File transcription is the second input of the same recognition: instead of a microphone, VibeForma takes a path. It runs on the active engine — Whisper or GigaAM — takes one file at a time or a whole folder as a batch, with a live progress strip in the panel. Everything stays on this computer — no cloud, no upload and no external `ffmpeg` binary.
 
 ![The panel while a single file is transcribed.](../../assets/docs/app/hud-file-en.png)
 
@@ -20,7 +20,20 @@ File transcription is the second input of the same recognition engine: instead o
 | Video | `mp4`, `mkv`, `mov`, `webm` |
 | Audio | `mp3`, `wav`, `m4a`, `m4b`, `ogg`, `flac` |
 
-PyAV decodes the file to 16 kHz mono float32 inside the application. Recognition returns segments with a start and an end, so the result can be written as plain text or with timecodes.
+PyAV decodes the file to 16 kHz mono float32 inside the application; a video container gives up its sound track only. Recognition returns segments with a start and an end, so the result can be written as plain text or with timecodes.
+
+## The active engine
+
+A file job runs on the engine and checkpoint chosen in settings, not on a per-file choice. The queue contract and the four output formats are the same on both engines; what the engine itself can report differs:
+
+| Item | Whisper | GigaAM |
+|---|---|---|
+| Segment bounds | the engine's own segments | a 30-second cue per window |
+| Word timings | yes, off by default | no |
+| `prompt`, `temperature`, `clip_timestamps` | yes | no — listed as unavailable |
+| Batched long-file path | yes | no |
+
+GigaAM reports one text per 30-second take and no timestamps inside it, so the queue cuts the file into 30-second cues and each cue becomes one segment: TXT, JSON, SRT and VTT keep their timestamps, and the subtitle cue is the window bound. A job that asked for word timestamps, a prompt or clip ranges on GigaAM does not invent them: it names them in `warnings[]` (`word_timestamps_unavailable`, `prompt_unavailable`, `clip_timestamps_unavailable`) and transcribes the whole file without them. A checkpoint that does not take the language, or that is not on disk, is a named refusal before the file is decoded and never starts a download.
 
 ## Start a file
 
@@ -61,11 +74,11 @@ An error of one file appears in the strip while the batch goes on. A finished re
 
 ## Long files
 
-A file at or above 60 seconds runs through `faster_whisper.BatchedInferencePipeline` on the same loaded model, in 600-second blocks, with the same language, VAD, prompt and anti-hallucination settings. Short files and dictation stay sequential.
+On Whisper, a file at or above 60 seconds runs through `faster_whisper.BatchedInferencePipeline` on the same loaded model, in 600-second blocks, with the same language, VAD, prompt and anti-hallucination settings. Short files and dictation stay sequential. GigaAM has no batched path: every file runs as its 30-second cues.
 
 | Key | Default | Meaning |
 |---|---|---|
-| `file_batched` | `true` | Use the batched path for long files |
+| `file_batched` | `true` | Use the batched path for long files on Whisper |
 | `file_batch_size` | `8` | Blocks per batched pass, kept within 1–16 |
 
 If the batched path is unavailable or fails mid-file, the job falls back to the sequential path without duplicate text. On the project's test machine a 660-second MP4 with `large-v3-turbo` on CUDA float16 ran 5.2× faster than the sequential path: 19.9 s median against 103.6 s. That number is a measurement on one machine, not a promise for every file.
@@ -76,11 +89,11 @@ The batched path is no longer an unguarded exception: every batched segment is c
 
 - **Invented text is dropped.** A stop list of typical false phrases in Russian and English, a `no_speech_prob` threshold of 0.6, a compression-ratio check of 1.35 on non-speech and a 2-second silence threshold remove text invented on silence and music before it reaches the transcript. A repetition loop the engine reads as speech is kept with a warning.
 - **A broken word-timing block does not fail the file.** An `IndexError` from `find_alignment` in faster-whisper 1.2.1 is caught per block, the block is retried without word timestamps, the warning is logged, and already emitted segments are not repeated.
-- **Per-job control.** A job can carry its own `prompt` (up to 1024 characters), `word_timestamps` and `clip_timestamps`; the applied values are reported back by `/jobs/<id>`. A range that is not numeric or runs backwards is refused with `400`.
+- **Per-job control (Whisper).** A job can carry its own `prompt` (up to 1024 characters), `word_timestamps` and `clip_timestamps`; the applied values are reported back by `/jobs/<id>`. A range that is not numeric or runs backwards is refused with `400`. These options stay Whisper's: a GigaAM job reports them in `warnings[]` and runs without them.
 
 ## Subtitle cues
 
-SRT and VTT are cut by sentences, not by the engine's 30-second window: a sentence end or a pause of 0.6 seconds closes a cue, and a seam between windows or 600-second blocks no longer splits a sentence. Without word timings the engine's own segments stand. TXT and JSON are unchanged.
+On Whisper, SRT and VTT are cut by sentences, not by the engine's 30-second window: a sentence end or a pause of 0.6 seconds closes a cue, and a seam between windows or 600-second blocks no longer splits a sentence. Without word timings the engine's own segments stand. On GigaAM the cues are the 30-second window bounds, because the checkpoint reports no timestamps inside a take. TXT and JSON keep their shape on both engines.
 
 ## Limits
 
@@ -117,7 +130,8 @@ The four formats — TXT, JSON, SRT and VTT — are described on [Transcript for
 - It does not translate, label speakers or burn subtitles into video.
 - It does not read from a network share or a cloud drive.
 - It does not require or use `ffmpeg`; decoding is internal.
-- It does not rewrite punctuation: sentence punctuation comes from Whisper, and Silero is not included (ADR 0001).
+- It does not produce word-level timings, an initial prompt or clip ranges on GigaAM; those stay Whisper's and a GigaAM job lists them as unavailable.
+- It does not rewrite punctuation: sentence punctuation comes from the active engine, and Silero is not included (ADR 0001).
 - It does not record system audio: a system-audio take writes its own WAV, TXT and SRT on stop (see [Dictation](/dictation/)); this mode transcribes files and folders that already exist.
 
 ## Where to go next

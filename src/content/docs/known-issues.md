@@ -1,6 +1,6 @@
 ---
 title: Known issues and limitations
-description: What VibeForma 0.5.13 does not do, which limits are deliberate, and which issues are known.
+description: What VibeForma 0.5.18 does not do, which limits are deliberate, and which issues are known.
 ---
 
 This page is the honest boundary of the product. Some limits are deliberate design choices; some are known issues; some are out of scope.
@@ -19,11 +19,11 @@ This page is the honest boundary of the product. Some limits are deliberate desi
 |---|---|
 | No automatic language detection | The language is fixed in the settings and applies until you change it. |
 | One language per phrase | No mid-phrase switching and no translation. |
-| 26 menu codes | The menu offers 26 language codes; the model supports about 99 languages. The menu is not the model's full list. |
+| 26 menu codes | On Whisper the menu offers 26 language codes; the model supports about 99 languages. GigaAM's menu follows its checkpoint: ru/en on v4, 21 languages on Multilingual-v2. |
 | No diarization | VibeForma does not separate speakers. |
 | 120-second cap only when continuous is off | Continuous dictation is on by default; with `continuous: false`, a recording stops at `max_record_s` (120 s). |
 | Continuous backlog cap | If recognition falls behind and continuous dictation buffers 240 s, the buffered backlog is dropped with a warning in the log. It is a memory guard, not the phrase limit. |
-| Punctuation comes from Whisper | Silero is not included: its model is CC BY-NC-SA 4.0 (non-commercial), recorded in ADR 0001. Numbers may be converted by wetext when text cleanup is on. |
+| Punctuation comes from the active engine | Silero is not included: its model is CC BY-NC-SA 4.0 (non-commercial), recorded in ADR 0001. Numbers may be converted by wetext when text cleanup is on. |
 | Live subtitles can invent text on music | A live partial carries no `no_speech_prob` or compression ratio; only a short stop list and a repetition loop are filtered. |
 
 ## File transcription
@@ -36,6 +36,7 @@ This page is the honest boundary of the product. Some limits are deliberate desi
 | No overwrite by default | An existing output is skipped unless `--force` is passed. |
 | Recorded batch failures | A bad file or a duplicate output name is recorded as an error; the rest of the batch continues. |
 | Word timings are off | `file_word_timestamps` adds them to JSON and enables sentence cues in SRT/VTT; it is off by default. |
+| GigaAM files run in 30-second cues | The checkpoint reports no timestamps inside a take, so word timings, the prompt and clip ranges are unavailable and a job names them in `warnings[]`. |
 | Long system-audio takes are not transcribed | A recording longer than `file_max_s` (6 hours) or larger than `file_max_mb` (4 GB) stays a WAV but gets no TXT or SRT. |
 | `Esc` and exit skip the transcript | Both close the WAV safely; neither queues the TXT/SRT pass. The WAV stays and can be transcribed by hand. |
 | Long-file speed depends on hardware | The batched path helps on CUDA; a CPU-only machine is slower. |

@@ -35,7 +35,7 @@ VibeForma sits between the first and the third group: it is an open-source, loca
 
 | Product | Type | Platforms | Recognition | Dictation | File transcription | CLI / API | UI languages | Price | Source |
 |---|---|---|---|---|---|---|---|---|---|
-| **VibeForma 0.5.13** | local dictation and file transcription | Windows 10/11 | local faster-whisper and GigaAM v4 (ru/en) | Yes | Yes — files and folder batches | CLI + MCP server + local HTTP API + job API + hook | English, Russian | Free | Open source, MIT |
+| **VibeForma 0.5.18** | local dictation and file transcription | Windows 10/11 | local faster-whisper and GigaAM (v4 ru/en; Multilingual-v2, 21 languages) | Yes | Yes — files and folder batches | CLI + MCP server + local HTTP API + job API + hook | English, Russian | Free | Open source, MIT |
 | Handy | local dictation | Windows, macOS, Linux | local Whisper | Yes | n/v | CLI parameters | English (n/v) | Free | Open source |
 | VoiceInk | local dictation | macOS | local Whisper | Yes | n/v | n/v | English (n/v) | Free source build | Open source |
 | Buzz | local transcription | Windows, macOS, Linux | local Whisper | No | Yes | CLI | n/v | Free | Open source |
@@ -103,13 +103,13 @@ A commercial editor for audio and video with transcription at its center. It is 
 ## Where VibeForma differs
 
 - **Windows-first, not cross-platform.** VibeForma invests in Windows behavior: insertion into the window that was active at the hotkey, clipboard restoration, exclusion from Windows clipboard history and cloud clipboard, DPI-aware windows and a tray icon. Competitors spread the same effort across three platforms.
-- **Exact language pinning.** The model recognizes exactly the chosen language; the menu offers 26 language codes, while the model itself supports about 99 languages. This favors predictable Russian and mixed-vocabulary dictation over guessing.
-- **A second engine for Russian and English.** Dictation can run on GigaAM v4 instead of Whisper: it works on the CPU with no CUDA, understands `ru` and `en` only, and offers `v4_rnnt` (more accurate) or `v4_ctc` (faster). Its weights are 464 MB, downloaded on first use; torch and the rest arrive with the installer. On the reference CPU a 12.485 s phrase was recognized in 0.72 s (RTF 0.058). Files, the local API, history re-recognition and the model manager stay on Whisper, which is why both models stay in memory.
+- **Exact language pinning.** The model recognizes exactly the chosen language; the Whisper menu offers 26 language codes, while the model itself supports about 99 languages, and the GigaAM menu follows the chosen checkpoint. This favors predictable Russian and mixed-vocabulary dictation over guessing.
+- **A second engine with a multilingual checkpoint.** Dictation can run on GigaAM instead of Whisper: it works on the CPU with no CUDA, offers `v4_rnnt` (more accurate) and `v4_ctc` (faster) for Russian and English, and `multilingual_v2_rnnt` for 21 languages. The weights are 464 MB for a v4 checkpoint and 1.57 GB for Multilingual-v2, downloaded through the product's store when chosen; torch and the rest arrive with the installer. On the reference CPU a 12.485 s phrase was recognized in 0.72 s (RTF 0.058). Files, the local API and history re-recognition run on the active engine, and one model per engine is the rule.
 - **A local API and a hook, not only a CLI.** The optional HTTP API listens on `127.0.0.1` and requires a token. It accepts short WAV recordings, an OpenAI-compatible file endpoint and a job API for long files, and publishes discovery through `location.json`. `hook_command` sends the recognized text to a user command through stdin, without a shell, with a timeout. This is the bridge for editors, agents and project tools.
 - **FormaMind as the intended host.** VibeForma is the voice layer of FormaMind, a project-management tool. The file and agent surfaces are in 0.4.0; the native FormaMind integration is the remaining step.
 - **A full English/Russian pair.** The application and the documentation exist in both languages with the same page structure. Most open-source analogues document in English only; most commercial ones localize the help center, not the product.
 - **No account, no cloud, no telemetry.** There is nothing to sign in to and no server that receives audio. The network is used for the model download and update checks, and both are named explicitly.
-- **Small and honest.** 0.5.13 does not pretend to be a meeting platform. Limits are documented on a separate page.
+- **Small and honest.** 0.5.18 does not pretend to be a meeting platform. Limits are documented on a separate page.
 
 ## Where VibeForma is stronger
 
@@ -128,8 +128,8 @@ A commercial editor for audio and video with transcription at its center. It is 
 - **No meetings, summaries, teams or billing.** Superwhisper, Wispr Flow and Descript cover scenarios VibeForma does not.
 - **No cloud models.** Everything runs on the local machine, so a very weak CPU or GPU means slower recognition; cloud products offload that cost.
 - **No mobile.** Dictation happens only at a Windows desk.
-- **The second engine covers two languages.** GigaAM understands Russian and English only; a fixed language outside them rolls back to Whisper with a notice, and files, the local API and history re-recognition never use it.
-- **Smaller ecosystem and shorter track record.** The project is at 0.5.13; the commercial products have years of releases and larger support teams.
+- **The second engine has its own limits.** GigaAM v4 takes Russian and English, Multilingual-v2 takes 21 languages — still fewer than Whisper's 99. Its file mode works in 30-second cues and does not offer word-level timings, a prompt or clip ranges.
+- **Smaller ecosystem and shorter track record.** The project is at 0.5.18; the commercial products have years of releases and larger support teams.
 - **Unsigned installer.** Windows SmartScreen may warn; there is no code-signing certificate yet.
 
 ## What VibeForma does its own way
@@ -164,4 +164,4 @@ Snapshot: 22 November 2026. Sources read for this page:
 - [Aqua Voice documentation](https://aquavoice.com/docs/quickstart)
 - [Descript help center](https://help.descript.com/)
 
-Product facts for VibeForma come from the 0.5.13 source and `CHANGELOG.md`, and from the project's own documentation. Where a public source did not confirm a capability, the table says **n/v** instead of guessing.
+Product facts for VibeForma come from the 0.5.18 source and `CHANGELOG.md`, and from the project's own documentation. Where a public source did not confirm a capability, the table says **n/v** instead of guessing.

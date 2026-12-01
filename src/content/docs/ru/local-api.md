@@ -35,10 +35,17 @@ VibeForma может открыть небольшой HTTP API для лока�
 {
   "schema": 2,
   "app": "vibeforma",
-  "version": "0.5.13",
+  "version": "0.5.18",
   "config": "C:\\Users\\you\\AppData\\Local\\VibeForma\\config.json",
   "api": "on",
   "port": 8787,
+  "base_url": "http://127.0.0.1:8787/v1",
+  "active_engine": "whisper",
+  "active_model": "large-v3-turbo",
+  "engines": [
+    {"id": "whisper", "label": "Whisper", "default_model": "large-v3-turbo"},
+    {"id": "gigaam", "label": "GigaAM (RU/EN)", "default_model": "v4_rnnt"}
+  ],
   "file_mode": true,
   "pipe": "\\\\.\\pipe\\VibeForma-you",
   "formats": ["txt", "json", "srt", "vtt"],
@@ -48,7 +55,7 @@ VibeForma может открыть небольшой HTTP API для лока�
 }
 ```
 
-Секрета в файле нет. Токен остаётся в `config.json`. Полная схема — на странице [«ИИ-агенты и интеграции»](/ru/agents/).
+Секрета в файле нет. Токен остаётся в `config.json`. Полная схема — на странице [«ИИ-агенты и интеграции»](/ru/agents/). Записи `engines[]` здесь сокращены: каждая несёт полный справочник движка и список состояний `models[]`.
 
 ## Аутентификация
 
@@ -91,7 +98,7 @@ Authorization: Bearer <token>
 
 ### `GET /capabilities`
 
-Повторяет факты обнаружения для харнесса, не нашедшего `location.json`: `file_mode`, `word_timestamps`, `formats`, `models`, `languages`, `max_file_mb`, `max_file_s`, `max_sync_s`, `pipe`, `launcher`, `python`, `entry`, объявленные `prompt` и `clip_timestamps` и счётчики очереди. Пока модель грузится, отвечает `503`.
+Повторяет факты обнаружения для харнесса, не нашедшего `location.json`: `file_mode`, `word_timestamps`, `formats`, `models`, `languages`, `max_file_mb`, `max_file_s`, `max_sync_s`, `pipe`, `launcher`, `python`, `entry`, объявленные `prompt` и `clip_timestamps` и счётчики очереди — плюс один `base_url` с `active_engine`, `active_model` и `engines[]`. У каждой записи движка есть `id`, `label`, `model`, `models`, `default_model`, `languages`, `formats` и `word_timestamps`; `models[]` сообщает, что лежит на диске, но не предлагает выбор. Движок и модель — настройка по умолчанию, а не поле запроса. Пока ни один движок не загружен, отвечает `503`.
 
 ### `POST /transcribe`
 
@@ -107,7 +114,7 @@ Authorization: Bearer <token>
 | Частота | Не чаще одного запроса в секунду |
 | Состояние сервиса | Только когда сервис свободен; у диктовки приоритет |
 
-При успехе ответ несёт распознанный текст в JSON. Временный WAV с именем `_http_in_*.wav` создаётся в папке логов и удаляется при любом исходе.
+При успехе ответ несёт распознанный текст в JSON — от активного движка и его модели. Временный WAV с именем `_http_in_*.wav` создаётся в папке логов и удаляется при любом исходе. `?engine=` и `?model=` отклоняются по имени.
 
 ### `POST /v1/audio/transcriptions`
 
@@ -116,13 +123,16 @@ OpenAI-совместимый файловый endpoint. Принимает mult
 | Поле | Значение |
 |---|---|
 | `file` | Аудио или видео; обязательно |
-| `model` | Принимается для совместимости |
+| `model` | Отклоняется с `400 model_not_selectable`: запрос никогда не выбирает модель |
+| `engine` | Отклоняется с `400 engine_not_selectable`: запрос никогда не выбирает движок |
 | `language` | Язык распознавания, например `ru` |
 | `response_format` | `json`, `text`, `srt`, `vtt` или `verbose_json` |
 | `prompt` | Начальный промпт, до 1024 знаков |
 | `temperature` | Температура сэмплирования |
 | `word_timestamps` | Пословные таймкоды; принимается и написание OpenAI `timestamp_granularities[]=word` |
 | `clip_timestamps` | Диапазоны для расшифровки, например `12.5,30` |
+
+Endpoint всегда отвечает движком из конфигурации и чекпоинтом этого движка и никогда не начинает скачивание. Прежние каналы по движкам `/whisper/v1` и `/gigaam/v1` отвечают `410 api_retired` с указанием `/v1`. Whisper принимает все пять форматов; GigaAM принимает `json` и `text`, игнорирует `prompt` и `temperature` и отклоняет `srt`, `vtt`, `verbose_json`, `word_timestamps` и `clip_timestamps` с `400 engine_option_unsupported`. Недоступный активный движок получает `409 engine_unavailable` с `engine` и `reason`, а не молчаливую подмену на Whisper.
 
 Синхронный ответ останавливается на `file_max_sync_s` (по умолчанию 900 секунд). Более длинный файл получает `413` с `"job_endpoint": "/jobs"`. Ответ — сама расшифровка; файлов endpoint не пишет. `verbose_json` несёт чтения движка: `avg_logprob`, `no_speech_prob`, `compression_ratio` и `temperature` у каждого сегмента и `words[]` верхнего уровня с `probability`.
 
@@ -132,12 +142,12 @@ OpenAI-совместимый файловый endpoint. Принимает mult
 
 | Метод и путь | Что делает |
 |---|---|
-| `POST /jobs` | Ставит файл в очередь; multipart `file` или JSON `{ "path": "...", "language": "ru", "formats": ["srt"] }`; принимает также `prompt`, `word_timestamps` и `clip_timestamps`; отвечает `202` с `job_id`, `state` и заголовком `Location` |
-| `GET /jobs/<id>` | `state`, `progress`, `source`, `language`, `model`, `duration_s`, `segments`, `outputs`, `error` и применённые `prompt`, `word_timestamps`, `clip_timestamps` |
+| `POST /jobs` | Ставит файл в очередь; multipart `file` или JSON `{ "path": "...", "language": "ru", "formats": ["srt"] }`; принимает также `prompt`, `word_timestamps` и `clip_timestamps`; поле `model` или `engine` отклоняется так же, как на файловом endpoint; отвечает `202` с `job_id`, `state` и заголовком `Location` |
+| `GET /jobs/<id>` | `state`, `progress`, `source`, `language`, `engine`, `model`, `duration_s`, `segments`, `outputs`, `warnings`, `error` и применённые `prompt`, `word_timestamps`, `clip_timestamps` |
 | `GET /jobs/<id>/result?format=txt` | Готовая расшифровка в `txt`, `json`, `srt` или `vtt` |
 | `DELETE /jobs/<id>` | Отменяет задачу |
 
-Задача встаёт на паузу, пока идёт диктовка, и продолжается, когда сервис свободен. `GET /jobs/<id>/result` отвечает `409`, пока задача не готова. Плохой диапазон или промпт длиннее 1024 знаков возвращает `400`.
+Задача идёт на активном движке и его модели, а не на поле запроса. Задача встаёт на паузу, пока идёт диктовка, и продолжается, когда сервис свободен. `GET /jobs/<id>/result` отвечает `409`, пока задача не готова. Плохой диапазон или промпт длиннее 1024 знаков возвращает `400`. На GigaAM очередь режет файл на 30-секундные куски, а задача, запросившая пословные таймкоды, промпт или диапазоны, сообщает о них в `warnings[]` (`word_timestamps_unavailable`, `prompt_unavailable`, `clip_timestamps_unavailable`) и идёт без них.
 
 ## Коды ответов
 
@@ -149,7 +159,8 @@ OpenAI-совместимый файловый endpoint. Принимает mult
 | `401` | Токен отсутствует или неверен |
 | `403` | Путь вне разрешённых корней файлов |
 | `404` | Неизвестный путь или задача |
-| `409` | Сервис занят, идёт диктовка или задача не готова |
+| `409` | Сервис занят, идёт диктовка, активный движок недоступен или задача не готова |
+| `410` | Клиент всё ещё вызывает `/whisper/v1` или `/gigaam/v1`; вызывайте `/v1` |
 | `411` | Нет `Content-Length` |
 | `413` | Тело или файл слишком велики; для файлового endpoint используйте `/jobs` |
 | `415` | `Content-Type` не поддерживается |
@@ -194,6 +205,7 @@ curl -s -X POST http://127.0.0.1:8787/v1/audio/transcriptions \
 - Не открывает настройки, историю или словарь.
 - Не использует TLS, потому что трафик не покидает loopback.
 - Не обрабатывает файлы параллельно: очередь идёт по одному файлу, а у диктовки приоритет.
+- Не даёт запросу выбрать движок или модель: и то и другое — настройки, и запрос, назвавший их, отклоняется по имени.
 
 ## Замечания по безопасности
 
@@ -213,7 +225,8 @@ curl -s -X POST http://127.0.0.1:8787/v1/audio/transcriptions \
 | `401` | Токен в запросе не совпадает с `config.json` |
 | `403` | Путь на сетевом ресурсе или вне `file_roots` |
 | `404` | Путь или id задачи неверны |
-| `409` | Сервис пишет или распознаёт; повторите в простое |
+| `409` | Сервис пишет или распознаёт, активный движок недоступен или задача не готова; повторите в простое |
+| `410` | Клиент всё ещё вызывает `/whisper/v1` или `/gigaam/v1`; вызывайте `/v1` вместо них |
 | `413` | Файл длиннее `file_max_sync_s`; отправьте его в `/jobs` |
 | `429` | Подождите не меньше секунды между запросами `/transcribe` |
 | `503` | Модель ещё загружается; повторите, когда будет готова |

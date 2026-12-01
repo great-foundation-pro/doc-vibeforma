@@ -66,7 +66,7 @@ If the dialog cannot be shown, the text is copied and a tray notification says s
 **Likely cause:** a large model on CPU, or CUDA not active.
 
 1. Run `run.cmd --doctor` and read the CUDA/CPU line.
-2. Switch to `large-v3-turbo` or `small` in **Settings → Model & language**.
+2. Switch to `large-v3-turbo` or `small` in **Settings → Model & language**, or to GigaAM `v4_ctc` on the CPU.
 3. If the machine has an NVIDIA GPU, check that the CUDA profile is active and the drivers are installed.
 
 **Expected:** the CUDA line is `OK`, or the smaller model reduces waiting time.
@@ -105,6 +105,16 @@ If the dialog cannot be shown, the text is copied and a tray notification says s
 **Expected:** the progress dialog reaches **done** and dictation works.
 
 Since 0.5.14 a missing model downloads without a console: the Hugging Face and tqdm progress bars no longer break a service started under `pythonw`, the weights go into a temporary folder inside `models/` and become `models/<name>` only when the whole set is there, and GigaAM weights follow the same road. A local model folder that turns out unusable is logged and downloaded again instead of being loaded.
+
+## A model download is refused as `slot_taken`
+
+**Likely cause:** one model per engine is the rule — at most one Whisper model and one GigaAM checkpoint on disk, two in total.
+
+1. Read the reason: `engine_has_model` names the model the engine already has, `two_on_disk` names both occupants.
+2. Delete the model you no longer need in **Settings → Model & language**; deleting frees the slot.
+3. The model dictation currently uses is protected until you switch the engine; the others can be removed.
+
+**Expected:** the slot is free, and the download starts with its progress window and a working **Cancel**.
 
 ## Settings do not apply
 
@@ -151,6 +161,8 @@ Turn it on under the history table in **Settings → History**. Turning it off d
 | The file is refused as too large or too long | `file_max_mb` or `file_max_s` | Raise the key or split the file. |
 | A batch pauses and resumes later | A dictation took priority | Wait; the batch resumes on the same file. |
 | The progress strip does not appear | The panel is hidden | Show the panel from the tray. |
+| `409 engine_unavailable` | The active engine has no checkpoint or weights | Switch the engine or download its checkpoint; the job never swaps in Whisper. |
+| The job lists `word_timestamps_unavailable` | Word timings, the prompt and clip ranges are Whisper's | Run the file on Whisper, or accept 30-second cues on GigaAM. |
 
 **Expected:** the strip names the file, and the transcript appears beside the source or under `--out`.
 
@@ -159,7 +171,9 @@ Turn it on under the history table in **Settings → History**. Turning it off d
 | Code | Cause | Next step |
 |---|---|---|
 | `401` | The token is missing or wrong | Read `http_token` from `config.json` and send it in `X-VibeForma-Token`. |
-| `409` | The service is recording or processing | Retry when the state is idle. |
+| `409` | The service is recording or processing, or the active engine is unavailable | Retry when the state is idle, or switch the engine. |
+| `410` | The client calls `/whisper/v1` or `/gigaam/v1` | Call `/v1` instead. |
+| `400 model_not_selectable` / `400 engine_not_selectable` | The request names a model or an engine | Remove the field: both are settings. |
 | `415` | The content type is not `audio/wav` | Set `Content-Type: audio/wav`. |
 | `429` | More than one request per second | Wait at least a second. |
 

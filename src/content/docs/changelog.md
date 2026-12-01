@@ -5,7 +5,29 @@ description: User-facing changes in every VibeForma release — new features, fi
 
 This page summarizes the user-facing changes in VibeForma releases. Release notes are also published on the GitHub Releases page.
 
-VibeForma recognizes speech with two engines: **Whisper** — the primary engine and the default — and **GigaAM v4**, a second engine for Russian and English that works on the CPU. GigaAM arrived in 0.5.13, and every release since keeps both.
+VibeForma recognizes speech with two engines: **Whisper** — the primary engine and the default — and **GigaAM**, a second engine that works on the CPU: `v4_rnnt` and `v4_ctc` for Russian and English, and Multilingual-v2 for 21 languages. GigaAM arrived in 0.5.13, and every release since keeps both.
+
+## 0.5.18 — 1 December 2026
+
+### Added
+- **One model per engine, two lists to choose them.** The installer and Settings → Model & language now show a Whisper list and a GigaAM list, each with "Do not download", and the installer also asks for the default microphone. One store keeps at most one model per engine on disk and two in total: a third download is refused by name, with the model that takes the slot and what to delete.
+- **GigaAM Multilingual-v2 — 21 languages.** The third checkpoint (`multilingual_v2_rnnt`, 1.57 GB) understands ru, en, kk, ky, uz, be, fr, es, ba, ka, hy, ro, tk, az, tg, de, it, nl, pl, pt and tt, while `v4_rnnt` and `v4_ctc` stay Russian and English. The language menu follows the chosen checkpoint.
+- **Files on GigaAM.** File and folder transcription runs on the active engine, including an install without Whisper; a GigaAM job is cut into 30-second cues, writes TXT, JSON, SRT and VTT, and says honestly that it has no word timestamps.
+- **An install without Whisper.** The wizard accepts a GigaAM-only setup, the service starts on GigaAM, dictation, files and the API work, and every notice names the real state instead of promising Whisper.
+
+### Changed
+- **One local API on the active model.** `/v1/audio/transcriptions`, `/transcribe`, `/jobs` and `/capabilities` answer with the config's engine and its model; a `model` or `engine` in a request is refused by name, and the retired `/whisper/v1` and `/gigaam/v1` point to `/v1`.
+- **Settings: two dropdowns, one model each.** The Model & language tab lists one model per engine, marks the one on disk, and frees the slot when a model is deleted; the model dictation is using cannot be deleted before the engine is switched, and models downloaded before this release beyond the pair stay listed separately until deleted by hand.
+
+### Fixed
+- **A GigaAM failure no longer promises Whisper where there is none.** On a GigaAM-only install the tray and the settings notice name the state that is really there.
+- **History re-recognition on a GigaAM-only install** no longer builds a temporary Whisper loader with an empty model; it uses the active engine, or refuses with `whisper_not_installed` when Whisper is asked for.
+- **A GigaAM download that is cancelled or fails leaves nothing behind**, and a checkpoint counts as ready only when all its files are there.
+
+## 0.5.17 — 29 November 2026
+
+### Fixed
+- **Short dictations no longer sit at "Recognizing…" for a minute.** GigaAM runs on the CPU in the shipped install, and torch started 24 worker threads on a 32-core machine. Whenever other work shared the CPU those threads spent more time synchronizing than computing: a 12.5 s take that decoded in 1.5 s on an idle machine took 11–17 s with eight cores busy and burned 61–98 CPU-seconds. Four threads answer the same take in about 2 s under that load for 6 CPU-s. The live preview no longer queues ahead of the final pass either: when the model is busy with a pass that matters, the preview is dropped and the next tick tries again.
 
 ## 0.5.16 — 29 November 2026
 

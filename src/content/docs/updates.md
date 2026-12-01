@@ -5,7 +5,7 @@ description: How VibeForma checks for updates, offers a release, installs it wit
 
 VibeForma checks GitHub Releases in the background and offers a new version. It does not install anything silently unless you explicitly ask it to.
 
-Both speech engines travel with an update: **Whisper**, the primary engine and the default, and **GigaAM v4**, the second engine for Russian and English. The update keeps the engine and the model from your `config.json`; an installation older than 0.5.13 also gets the GigaAM wheels during the update.
+Both speech engines travel with an update: **Whisper**, the primary engine and the default, and **GigaAM** with its three checkpoints — `v4_rnnt` and `v4_ctc` for Russian and English, `multilingual_v2_rnnt` for 21 languages. The update keeps the engine and the model from your `config.json`; an installation older than 0.5.13 also gets the GigaAM wheels during the update.
 
 ## When checks happen
 
@@ -55,16 +55,18 @@ The update is handed the model from your settings through `VIBEFORMA_UPDATE_MODE
 
 An install that did not finish leaves the marker `.vibeforma-install.json` with `complete: false`. After the tray is attached, the next start reads the marker; when it is incomplete and its version is the running one (a leading `v` is accepted), one warning goes to `service.log` and one tray notification appears. That is the only notice: a completed marker, or a marker of another version, gives none.
 
-## Updating to 0.5.16
+## Updating to 0.5.18
 
-An update to 0.5.16 replaces the application and runs the same installer, so the model, dictionary, history and `config.json` are preserved.
+An update to 0.5.18 replaces the application and runs the same installer, so the engine, the models, the dictionary, history and `config.json` are preserved.
 
-- While it installs, the panel's **Update** button is disabled and counts "Updating… mm:ss"; a second click does nothing until the install ends.
-- The settings header shows the work too: the check button reads "Checking for updates…" or "Downloading…", and the status row carries a spinning arc and the install's clock.
-- The update takes the model from your settings, so it does not ask which model to install, and the installer keeps the model from `config.json`.
-- An install interrupted last time is named once in the tray at the next start.
+- The installer and **Settings → Model & language** now show a Whisper list and a GigaAM list, each with **Do not download**, instead of one Whisper list. The installer also has a microphone row that writes `input_device` into `config.json`; `--models` takes at most one id per engine and `--input-device` carries the microphone without a window.
+- One model per engine is the rule: at most one Whisper model and one GigaAM checkpoint on disk, two in total. A third download is refused with `slot_taken` before a byte is fetched; deleting a model frees the slot.
+- GigaAM gains `multilingual_v2_rnnt` — 1.57 GB, 21 languages — next to the 464 MB v4 checkpoints. The language menu follows the chosen checkpoint; the weights download through the product's store with a progress window and a working **Cancel**, and a cancelled or failed download leaves nothing behind.
+- File transcription, the CLI and the local HTTP API run on the active engine. On GigaAM a file is cut into 30-second cues; word timings, the prompt and clip ranges stay Whisper's and are listed as unavailable rather than invented.
+- One local HTTP API answers on the active model: `model` and `engine` in a request are refused with `400 model_not_selectable` / `400 engine_not_selectable`, and the old `/whisper/v1` and `/gigaam/v1` channels answer `410 api_retired` pointing at `/v1`. `/capabilities` and `location.json` publish `base_url`, `active_engine`, `active_model` and `engines[]`.
+- A GigaAM-only install is legal: leaving Whisper out starts the service on GigaAM, and a GigaAM failure names what is really available instead of promising Whisper.
 - An installation that predates 0.5.13 still gets its `[step] GigaAM (pip)` wheels during the update: the installer continues from the step that needs work.
-- After the restart the settings header names the active model in a plate in the middle, with the device that engine really uses under the name.
+- Models downloaded before this release beyond the pair are listed separately as other models on disk and stay until deleted by hand.
 
 ## Signatures
 
@@ -87,9 +89,9 @@ irm https://raw.githubusercontent.com/FormaMindPro/vibeforma/main/install.ps1 -O
 
 ## Versioning
 
-The current version is 0.5.16. It is shown in the settings window header next to the **Check for updates** button and in `status.json`. Release notes are on the GitHub Releases page.
+The current version is 0.5.18. It is shown in the settings window header next to the **Check for updates** button and in `status.json`. Release notes are on the GitHub Releases page.
 
-The documentation describes version 0.5.16. Pages are updated with the product.
+The documentation describes version 0.5.18. Pages are updated with the product.
 
 ## If an update does not finish
 

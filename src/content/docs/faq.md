@@ -13,11 +13,11 @@ Yes, after the model is downloaded. The network is used once for the model and l
 
 ## Which languages does it support?
 
-The model supports about 99 languages. The recognition menu offers 26 language codes. The language is fixed in the settings — VibeForma does not detect it automatically.
+The Whisper models support about 99 languages, and the recognition menu offers 26 language codes. GigaAM is bounded by its checkpoint: `v4_rnnt` and `v4_ctc` take Russian and English, `multilingual_v2_rnnt` takes 21 languages. The language is fixed in the settings — VibeForma does not detect it automatically.
 
 ## How accurate is it?
 
-Accuracy depends on the model, the microphone, the room and the language. The project publishes no accuracy percentage; claims like "99% accurate" are marketing, not measurement. A larger model and a good microphone help more than any setting. For Russian dictation, GigaAM v4 is the second engine to try; Whisper stays the primary engine and the default.
+Accuracy depends on the model, the microphone, the room and the language. The project publishes no accuracy percentage; claims like "99% accurate" are marketing, not measurement. A larger model and a good microphone help more than any setting. For Russian dictation, GigaAM v4 is the second engine to try; `multilingual_v2_rnnt` extends that engine to 21 languages, while Whisper stays the primary engine and the default.
 
 ## Is my voice sent anywhere?
 
@@ -29,11 +29,11 @@ No. There is no sign-in, no telemetry and no cloud sync.
 
 ## Does it run on macOS, Linux, iOS or Android?
 
-No. VibeForma 0.5.13 is Windows 10/11 only.
+No. VibeForma 0.5.18 is Windows 10/11 only.
 
 ## Can it transcribe audio and video files?
 
-Yes. Files are transcribed on Whisper — the same engine handles `mp4`, `mkv`, `mov`, `webm`, `mp3`, `wav`, `m4a`, `m4b`, `ogg` and `flac`, one at a time, and can walk a folder as a batch. Results are written as TXT, JSON, SRT or VTT. See [File transcription](/file-transcription/).
+Yes. Files are transcribed on the active engine — Whisper or GigaAM — which take `mp4`, `mkv`, `mov`, `webm`, `mp3`, `wav`, `m4a`, `m4b`, `ogg` and `flac`, one at a time, and can walk a folder as a batch. Results are written as TXT, JSON, SRT or VTT. On GigaAM a file runs in 30-second cues and word-level timings are not available. See [File transcription](/file-transcription/).
 
 ## Does file transcription need ffmpeg?
 

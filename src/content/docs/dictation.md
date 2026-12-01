@@ -66,7 +66,7 @@ Text cleanup is opt-in (`text_cleanup`, off by default). When on, it runs after 
 - a capital letter starts the text and each sentence after `. ! ? …` or a line break;
 - protected fragments stay byte for byte: `snake_case`, `camelCase`, dotted paths, URLs, e-mail addresses, Windows paths and text in backticks.
 
-Punctuation is not rewritten: it still comes from Whisper. A small single numeral outside a recognized phrase may stay as words ("пять рублей"), and there is no settings tab yet — the key lives in `config.json`.
+Punctuation is not rewritten: it still comes from the active engine. A small single numeral outside a recognized phrase may stay as words ("пять рублей"), and there is no settings tab yet — the key lives in `config.json`.
 
 ## Voice actions
 

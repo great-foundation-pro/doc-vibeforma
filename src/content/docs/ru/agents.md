@@ -22,7 +22,7 @@ VibeForma рассчитана на вызов из другой локальн�
 {
   "schema": 2,
   "app": "vibeforma",
-  "version": "0.5.13",
+  "version": "0.5.18",
   "launcher": "C:\\Users\\you\\AppData\\Local\\VibeForma\\run.cmd",
   "python": "C:\\Users\\you\\AppData\\Local\\VibeForma\\.venv\\Scripts\\python.exe",
   "entry": "C:\\Users\\you\\AppData\\Local\\VibeForma\\main.py",
@@ -39,7 +39,14 @@ VibeForma рассчитана на вызов из другой локальн�
   "max_sync_s": 900,
   "pipe": "\\\\.\\pipe\\VibeForma-you",
   "port": 8787,
-  "api": "on"
+  "api": "on",
+  "base_url": "http://127.0.0.1:8787/v1",
+  "active_engine": "whisper",
+  "active_model": "large-v3-turbo",
+  "engines": [
+    {"id": "whisper", "label": "Whisper", "default_model": "large-v3-turbo"},
+    {"id": "gigaam", "label": "GigaAM (RU/EN)", "default_model": "v4_rnnt"}
+  ]
 }
 ```
 
@@ -55,8 +62,13 @@ VibeForma рассчитана на вызов из другой локальн�
 | `max_file_mb`, `max_file_s`, `max_sync_s` | Действующие лимиты |
 | `pipe` | Только когда канал слушает |
 | `port`, `api` | Когда локальный API включён; `api` — `on`, `off` или `error` |
+| `base_url` | Одна точка входа, `http://127.0.0.1:<port>/v1`, при `api: "on"` |
+| `active_engine`, `active_model` | Движок и модель, с которыми работает каждый запрос, — справка, а не выбор |
+| `engines[]` | Движки, которые могут ответить сейчас: `id`, `label`, `model`, `models[]`, `default_model`, `languages`, `formats`, `word_timestamps`, `prompt`, `temperature`, `clip_timestamps`, `jobs`. `models[]` сообщает, что установлено, а не что можно выбрать запросом |
 
-Харнесс, не нашедший файл location, может вызвать `GET /capabilities` — тот повторяет те же факты по HTTP.
+Записи `engines[]` в примере сокращены; харнесс читает их как справку о текущей конфигурации. Запрос никогда не выбирает движок или модель: и то и другое берётся из `config.json`, а запрос, назвавший их, отклоняется по имени.
+
+Харнесс, не нашедший файл location, может вызвать `GET /capabilities` — тот повторяет те же факты по HTTP, включая `base_url`, `active_engine`, `active_model` и `engines[]`.
 
 ## Именованный канал
 
@@ -81,6 +93,8 @@ CLI общается с запущенным сервисом через `\\.\pi
 
 Коды выхода: `0` успех, `1` ошибка сервиса или задачи, `2` плохие аргументы, `3` отмена, `4` в папке нечего расшифровывать. Пока модель загружается, вызов отвечает `the model is loading` и выходит с кодом `1`; повторите позже.
 
+CLI обрабатывает файлы на активном движке: `--prompt`, `--words` и `--clip` остаются за Whisper, а задача GigaAM сообщает о них в `warnings[]` как о недоступных, а не выдумывает их.
+
 ## OpenAI-совместимый endpoint
 
 Когда локальный API включён, `POST /v1/audio/transcriptions` принимает multipart-форму с полями OpenAI:
@@ -88,7 +102,8 @@ CLI общается с запущенным сервисом через `\\.\pi
 | Поле | Значение |
 |---|---|
 | `file` | Аудио или видео; обязательно |
-| `model` | Принимается для совместимости |
+| `model` | Отклоняется с `400 model_not_selectable`: модель — настройка |
+| `engine` | Отклоняется с `400 engine_not_selectable`: движок — настройка |
 | `language` | Язык распознавания, например `ru` |
 | `response_format` | `json`, `text`, `srt`, `vtt` или `verbose_json` |
 | `prompt` | Начальный промпт, до 1024 знаков |
@@ -96,7 +111,11 @@ CLI общается с запущенным сервисом через `\\.\pi
 | `word_timestamps` | Запросить пословные таймкоды; принимается и написание OpenAI `timestamp_granularities[]=word` |
 | `clip_timestamps` | Расшифровать только названные диапазоны, например `12.5,30` |
 
-Аутентификация — `Authorization: Bearer <token>` или `X-VibeForma-Token: <token>`. Endpoint отвечает синхронно, пока файл не длиннее `file_max_sync_s` (по умолчанию 900 с). Более длинный файл получает `413` с `"job_endpoint": "/jobs"`.
+Аутентификация — `Authorization: Bearer <token>` или `X-VibeForma-Token: <token>`. Endpoint отвечает движком и моделью из `config.json`, никогда не начинает скачивание и называет недоступный активный движок через `409 engine_unavailable` вместо подмены на Whisper. Прежние каналы по движкам `/whisper/v1` и `/gigaam/v1` отвечают `410 api_retired` с указанием `/v1`.
+
+Whisper принимает все пять форматов ответа; GigaAM принимает `json` и `text`, игнорирует `prompt` и `temperature` и отклоняет `srt`, `vtt`, `verbose_json`, `word_timestamps` и `clip_timestamps` с `400 engine_option_unsupported`.
+
+Endpoint отвечает синхронно, пока файл не длиннее `file_max_sync_s` (по умолчанию 900 с). Более длинный файл получает `413` с `"job_endpoint": "/jobs"`.
 
 `verbose_json` следует форме OpenAI и добавляет чтения движка: `segments[]` несёт `avg_logprob`, `no_speech_prob`, `compression_ratio` и `temperature`, а `words[]` верхнего уровня — `word`, `start`, `end` и `probability`.
 
@@ -104,14 +123,14 @@ CLI общается с запущенным сервисом через `\\.\pi
 
 | Метод и путь | Что делает |
 |---|---|
-| `POST /jobs` | Ставит файл в очередь и возвращает id и заголовок `Location`; принимает `prompt`, `word_timestamps` и `clip_timestamps` |
-| `GET /jobs/<id>` | Состояние, прогресс, длительность, число сегментов, выходы и применённые `prompt`, `word_timestamps`, `clip_timestamps` |
+| `POST /jobs` | Ставит файл в очередь и возвращает id и заголовок `Location`; принимает `prompt`, `word_timestamps` и `clip_timestamps`; поле `model` или `engine` отклоняется по имени |
+| `GET /jobs/<id>` | Состояние, прогресс, длительность, число сегментов, движок, модель, предупреждения, выходы и применённые `prompt`, `word_timestamps`, `clip_timestamps` |
 | `GET /jobs/<id>/result?format=txt` | Готовая расшифровка в одном из четырёх форматов |
 | `DELETE /jobs/<id>` | Отменяет задачу |
-| `GET /capabilities` | Форматы, модели, лимиты, канал, лаунчер и объявленные `prompt` и `clip_timestamps` |
+| `GET /capabilities` | Форматы, модели, лимиты, канал, лаунчер, `base_url`, `active_engine`, `active_model`, `engines[]` и объявленные `prompt` и `clip_timestamps` |
 | `GET /health` | Живое состояние плюс `file_mode`, `jobs_running` и `jobs_queued` |
 
-Задача встаёт на паузу, когда начинается диктовка, и продолжается, когда сервис свободен. HTTP-поверхность отвечает `409`, пока идёт диктовка, поэтому вызывающему стоит повторить запрос, а не соревноваться с микрофоном. Плохой диапазон или промпт длиннее 1024 знаков отклоняется с `400`. Детали и коды статусов — на странице [«Локальный API»](/ru/local-api/).
+Задача идёт на активном движке и его модели. На GigaAM файл режется на 30-секундные куски, а задача, запросившая пословные таймкоды, промпт или диапазоны, называет их в `warnings[]` (`word_timestamps_unavailable`, `prompt_unavailable`, `clip_timestamps_unavailable`) и идёт без них. Задача встаёт на паузу, когда начинается диктовка, и продолжается, когда сервис свободен. HTTP-поверхность отвечает `409`, пока идёт диктовка, поэтому вызывающему стоит повторить запрос, а не соревноваться с микрофоном. Плохой диапазон или промпт длиннее 1024 знаков отклоняется с `400`. Детали и коды статусов — на странице [«Локальный API»](/ru/local-api/).
 
 ## MCP-сервер
 
@@ -141,7 +160,7 @@ MCP-клиент запускает `%LOCALAPPDATA%\VibeForma\mcp.cmd` как st
 
 1. Прочитайте `location.json`.
 2. Если `file_mode` — `true` и есть `pipe`, запустите CLI с `--json` и разберите stdout.
-3. Иначе, если `api` — `on`, прочитайте `http_token` из `config.json` и вызовите endpoint с этим токеном.
+3. Иначе, если `api` — `on`, прочитайте `http_token` из `config.json` и вызовите `base_url` с этим токеном.
 4. Если `file_mode` — `false`, подождите и повторите: сервис ещё загружает модель.
 5. Держите файлы на локальных дисках; сетевые пути отклоняются.
 
@@ -151,7 +170,7 @@ if ($loc.file_mode -and $loc.pipe) {
   & $loc.launcher --transcribe "D:\audio\note.wav" --format txt --json
 } elseif ($loc.api -eq "on") {
   $cfg = Get-Content $loc.config | ConvertFrom-Json
-  Invoke-RestMethod -Uri ("http://127.0.0.1:" + $loc.port + "/v1/audio/transcriptions") `
+  Invoke-RestMethod -Uri ($loc.base_url + "/audio/transcriptions") `
     -Method Post -Headers @{ "X-VibeForma-Token" = $cfg.http_token } `
     -Form @{ file = Get-Item "D:\audio\note.wav"; response_format = "json" }
 }

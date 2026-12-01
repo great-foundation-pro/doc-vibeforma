@@ -22,7 +22,7 @@ The service publishes `%LOCALAPPDATA%\VibeForma\location.json` so a harness neve
 {
   "schema": 2,
   "app": "vibeforma",
-  "version": "0.5.13",
+  "version": "0.5.18",
   "launcher": "C:\\Users\\you\\AppData\\Local\\VibeForma\\run.cmd",
   "python": "C:\\Users\\you\\AppData\\Local\\VibeForma\\.venv\\Scripts\\python.exe",
   "entry": "C:\\Users\\you\\AppData\\Local\\VibeForma\\main.py",
@@ -39,7 +39,14 @@ The service publishes `%LOCALAPPDATA%\VibeForma\location.json` so a harness neve
   "max_sync_s": 900,
   "pipe": "\\\\.\\pipe\\VibeForma-you",
   "port": 8787,
-  "api": "on"
+  "api": "on",
+  "base_url": "http://127.0.0.1:8787/v1",
+  "active_engine": "whisper",
+  "active_model": "large-v3-turbo",
+  "engines": [
+    {"id": "whisper", "label": "Whisper", "default_model": "large-v3-turbo"},
+    {"id": "gigaam", "label": "GigaAM (RU/EN)", "default_model": "v4_rnnt"}
+  ]
 }
 ```
 
@@ -55,8 +62,13 @@ The service publishes `%LOCALAPPDATA%\VibeForma\location.json` so a harness neve
 | `max_file_mb`, `max_file_s`, `max_sync_s` | The limits in force |
 | `pipe` | Present only when the pipe is listening |
 | `port`, `api` | Present when the HTTP API is on; `api` is `on`, `off` or `error` |
+| `base_url` | One entry point, `http://127.0.0.1:<port>/v1`, present with `api: "on"` |
+| `active_engine`, `active_model` | The engine and model every request works with — a reference, never a choice |
+| `engines[]` | The engines that can answer now: `id`, `label`, `model`, `models[]`, `default_model`, `languages`, `formats`, `word_timestamps`, `prompt`, `temperature`, `clip_timestamps`, `jobs`. `models[]` states what is installed, not what can be picked per request |
 
-A harness that finds no location file can call `GET /capabilities` instead — it repeats the same facts over HTTP.
+The example shortens the `engines[]` entries; a harness reads them as a reference of the current configuration. A request never picks an engine or a model: both come from `config.json`, and a request that names either is refused by name.
+
+A harness that finds no location file can call `GET /capabilities` instead — it repeats the same facts over HTTP, including `base_url`, `active_engine`, `active_model` and `engines[]`.
 
 ## The named pipe
 
@@ -81,6 +93,8 @@ The CLI talks to the running service over `\\.\pipe\VibeForma-<user>`, created w
 
 Exit codes: `0` success, `1` a service or job error, `2` bad arguments, `3` cancelled, `4` nothing to transcribe in the folder. While the model is loading the call answers `the model is loading` and exits `1`; retry later.
 
+The CLI runs files on the active engine: `--prompt`, `--words` and `--clip` stay Whisper's, and a GigaAM job reports them as unavailable in `warnings[]` instead of inventing them.
+
 ## The OpenAI-compatible endpoint
 
 With the local API on, `POST /v1/audio/transcriptions` accepts multipart form data with the OpenAI field names:
@@ -88,7 +102,8 @@ With the local API on, `POST /v1/audio/transcriptions` accepts multipart form da
 | Field | Meaning |
 |---|---|
 | `file` | The audio or video file; required |
-| `model` | Accepted for compatibility |
+| `model` | Refused with `400 model_not_selectable`: the model is a setting |
+| `engine` | Refused with `400 engine_not_selectable`: the engine is a setting |
 | `language` | Recognition language, for example `ru` |
 | `response_format` | `json`, `text`, `srt`, `vtt` or `verbose_json` |
 | `prompt` | Initial prompt, up to 1024 characters |
@@ -96,7 +111,11 @@ With the local API on, `POST /v1/audio/transcriptions` accepts multipart form da
 | `word_timestamps` | Ask for word timings; `timestamp_granularities[]=word` is accepted as the OpenAI spelling |
 | `clip_timestamps` | Transcribe only the named ranges, for example `12.5,30` |
 
-Authentication is `Authorization: Bearer <token>` or `X-VibeForma-Token: <token>`. The endpoint answers synchronously while the file is at or below `file_max_sync_s` (900 s by default). A longer file returns `413` with `"job_endpoint": "/jobs"`.
+Authentication is `Authorization: Bearer <token>` or `X-VibeForma-Token: <token>`. The endpoint answers with the engine and model from `config.json`, never starts a download, and names an unavailable active engine with `409 engine_unavailable` instead of switching to Whisper. The retired per-engine channels `/whisper/v1` and `/gigaam/v1` answer `410 api_retired` pointing at `/v1`.
+
+Whisper accepts all five response formats; GigaAM accepts `json` and `text`, ignores `prompt` and `temperature`, and refuses `srt`, `vtt`, `verbose_json`, `word_timestamps` and `clip_timestamps` with `400 engine_option_unsupported`.
+
+The endpoint answers synchronously while the file is at or below `file_max_sync_s` (900 s by default). A longer file returns `413` with `"job_endpoint": "/jobs"`.
 
 `verbose_json` follows the OpenAI shape and adds the engine readings: `segments[]` carries `avg_logprob`, `no_speech_prob`, `compression_ratio` and `temperature`, and a top-level `words[]` carries `word`, `start`, `end` and `probability`.
 
@@ -104,14 +123,14 @@ Authentication is `Authorization: Bearer <token>` or `X-VibeForma-Token: <token>
 
 | Method and path | What it does |
 |---|---|
-| `POST /jobs` | Queues a file and returns its id and `Location` header; accepts `prompt`, `word_timestamps` and `clip_timestamps` |
-| `GET /jobs/<id>` | State, progress, duration, segment count, outputs and the applied `prompt`, `word_timestamps` and `clip_timestamps` |
+| `POST /jobs` | Queues a file and returns its id and `Location` header; accepts `prompt`, `word_timestamps` and `clip_timestamps`; a `model` or `engine` field is refused by name |
+| `GET /jobs/<id>` | State, progress, duration, segment count, engine, model, warnings, outputs and the applied `prompt`, `word_timestamps` and `clip_timestamps` |
 | `GET /jobs/<id>/result?format=txt` | The finished transcript in one of the four formats |
 | `DELETE /jobs/<id>` | Cancels the job |
-| `GET /capabilities` | Formats, models, limits, pipe, launcher, and the declared `prompt` and `clip_timestamps` |
+| `GET /capabilities` | Formats, models, limits, pipe, launcher, `base_url`, `active_engine`, `active_model`, `engines[]`, and the declared `prompt` and `clip_timestamps` |
 | `GET /health` | Live state plus `file_mode`, `jobs_running` and `jobs_queued` |
 
-A job pauses when a dictation starts and resumes when the service is idle. The HTTP surface answers `409` while a dictation is in progress, so a caller should retry rather than compete with the microphone. A bad range or a prompt longer than 1024 characters is refused with `400`. Details and status codes are on [Local API](/local-api/).
+A job runs on the active engine and its model. On GigaAM a file is cut into 30-second cues, and a job that asks for word timestamps, a prompt or clip ranges names them in `warnings[]` (`word_timestamps_unavailable`, `prompt_unavailable`, `clip_timestamps_unavailable`) and runs without them. A job pauses when a dictation starts and resumes when the service is idle. The HTTP surface answers `409` while a dictation is in progress, so a caller should retry rather than compete with the microphone. A bad range or a prompt longer than 1024 characters is refused with `400`. Details and status codes are on [Local API](/local-api/).
 
 ## The MCP server
 
@@ -141,7 +160,7 @@ The local API must be on: without it the server answers with a named refusal. Th
 
 1. Read `location.json`.
 2. If `file_mode` is `true` and `pipe` is present, run the CLI with `--json` and parse stdout.
-3. Otherwise, if `api` is `on`, read `http_token` from `config.json` and call the endpoint with that token.
+3. Otherwise, if `api` is `on`, read `http_token` from `config.json` and call `base_url` with that token.
 4. If `file_mode` is `false`, wait and retry — the service is still loading its model.
 5. Keep files on local disks; network paths are refused.
 
@@ -151,7 +170,7 @@ if ($loc.file_mode -and $loc.pipe) {
   & $loc.launcher --transcribe "D:\audio\note.wav" --format txt --json
 } elseif ($loc.api -eq "on") {
   $cfg = Get-Content $loc.config | ConvertFrom-Json
-  Invoke-RestMethod -Uri ("http://127.0.0.1:" + $loc.port + "/v1/audio/transcriptions") `
+  Invoke-RestMethod -Uri ($loc.base_url + "/audio/transcriptions") `
     -Method Post -Headers @{ "X-VibeForma-Token" = $cfg.http_token } `
     -Form @{ file = Get-Item "D:\audio\note.wav"; response_format = "json" }
 }
