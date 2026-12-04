@@ -20,7 +20,7 @@ The current release is a complete local dictation and file transcription tool:
 - a monitoring panel with streaming, privacy mode, a draft action row and a file progress strip;
 - nine settings sections applied to the live service;
 - dictionary with application profiles, snippets, history with optional sound and per-entry re-recognition, and statistics;
-- **file transcription** of audio and video on the active engine, folder batches, TXT/JSON/SRT/VTT output and a queue that gives dictation priority; on GigaAM a file runs in 30-second cues;
+- **file transcription** of audio and video on the active engine, folder batches, TXT/JSON/SRT/VTT output and a queue that gives dictation priority; on GigaAM a file runs in 30-second windows;
 - a tray menu, autostart and a single-instance lock;
 - a CLI with `--transcribe`, `--transcribe-folder`, `--prompt`, `--words`, `--clip` and `--cancel-batch`;
 - an optional loopback HTTP API with one entry point on the active model, an OpenAI-compatible endpoint, a job API, and `model`/`engine` refused by name;

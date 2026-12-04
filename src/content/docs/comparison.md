@@ -128,7 +128,7 @@ A commercial editor for audio and video with transcription at its center. It is 
 - **No meetings, summaries, teams or billing.** Superwhisper, Wispr Flow and Descript cover scenarios VibeForma does not.
 - **No cloud models.** Everything runs on the local machine, so a very weak CPU or GPU means slower recognition; cloud products offload that cost.
 - **No mobile.** Dictation happens only at a Windows desk.
-- **The second engine has its own limits.** GigaAM v4 takes Russian and English, Multilingual-v2 takes 21 languages — still fewer than Whisper's 99. Its file mode works in 30-second cues and does not offer word-level timings, a prompt or clip ranges.
+- **The second engine has its own limits.** GigaAM v4 takes Russian and English, Multilingual-v2 takes 21 languages — still fewer than Whisper's 99. Its file mode runs in 30-second windows, with word timings and sentence-cut SRT/VTT cues; the initial prompt stays Whisper's.
 - **Smaller ecosystem and shorter track record.** The project is at 0.5.18; the commercial products have years of releases and larger support teams.
 - **Unsigned installer.** Windows SmartScreen may warn; there is no code-signing certificate yet.
 

@@ -147,7 +147,7 @@ For long files, uploads or paths on disk:
 | `GET /jobs/<id>/result?format=txt` | The finished transcript as `txt`, `json`, `srt` or `vtt` |
 | `DELETE /jobs/<id>` | Cancels the job |
 
-A job runs on the active engine and its model, never on a request field. A job pauses while a dictation runs and resumes when the service is idle. `GET /jobs/<id>/result` answers `409` until the job is done. A bad clip range or a prompt longer than 1024 characters returns `400`. On GigaAM the queue cuts a file into 30-second cues and a job that asked for word timestamps, a prompt or clip ranges reports them in `warnings[]` (`word_timestamps_unavailable`, `prompt_unavailable`, `clip_timestamps_unavailable`) and runs without them.
+A job runs on the active engine and its model, never on a request field. A job pauses while a dictation runs and resumes when the service is idle. `GET /jobs/<id>/result` answers `409` until the job is done. A bad clip range or a prompt longer than 1024 characters returns `400`. On GigaAM the queue cuts a file into 30-second windows, honours word timestamps and clip ranges, and cuts SRT/VTT cues by sentences; a job that asked for a prompt reports `prompt_unavailable` in `warnings[]` and runs without it.
 
 ## Status codes
 

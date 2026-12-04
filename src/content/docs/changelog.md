@@ -7,6 +7,38 @@ This page summarizes the user-facing changes in VibeForma releases. Release note
 
 VibeForma recognizes speech with two engines: **Whisper** — the primary engine and the default — and **GigaAM**, a second engine that works on the CPU: `v4_rnnt` and `v4_ctc` for Russian and English, and Multilingual-v2 for 21 languages. GigaAM arrived in 0.5.13, and every release since keeps both.
 
+## 0.5.24 — 3 December 2026
+
+### Fixed
+- **Two installs no longer overwrite one `location.json`.** Before writing the canonical `%LOCALAPPDATA%\VibeForma\location.json`, the service checks whether it belongs to another live install — a live `pid` or `/health` answering within 0.5 s. A live instance makes the new one write a `location.<pid>.json` sidecar instead; on a clean shutdown it removes its own sidecar, and the canonical file only when it points to itself.
+
+## 0.5.23 — 2 December 2026
+
+### Fixed
+- **The taskbar icon belongs to Settings.** The floating HUD and the subtitle overlay are hidden from the taskbar, so the VibeForma icon appears only while the Settings window is open and disappears when it closes.
+
+## 0.5.22 — 2 December 2026
+
+### Fixed
+- **The VibeForma icon replaces the generic Python one.** The process carries the `FormaMindPro.VibeForma` `AppUserModelID`, and the brand icon is applied to the settings window, the HUD, the onboarding wizard, diagnostics and the dictionary learning dialog.
+
+## 0.5.21 — 2 December 2026
+
+### Changed
+- **Clean code, checked before every release.** Internal task-tracker references and measurement dates are gone from source comments and docstrings across the app, tools, tests and installer scripts; `tools/check_code_cleanliness.py` runs as a pre-release gate and has its own tests.
+
+## 0.5.20 — 2 December 2026
+
+### Added
+- **Word-level timestamps on GigaAM.** GigaAM produces word timings in dictation and in files, with absolute times across the take; SRT and VTT cues are cut by sentences built from its words instead of 30-second window edges.
+- **GigaAM file jobs trim and batch.** Speech intervals come from the bundled VAD or Silero, windows go to the model in batches of up to eight, `clip_timestamps` is honoured, and a job no longer lists `word_timestamps` or `clip_timestamps` as unavailable; `prompt` stays unavailable.
+- **Streaming without temporary WAVs.** Live GigaAM previews read from a sliding 10-second snapshot held in memory, and dictation trims silence before decode and collapses repeated n-grams into one occurrence.
+
+## 0.5.19 — 2 December 2026
+
+### Changed
+- **The installer is published with the release it installs.** `install.ps1` ships beside the archive, its SHA-256 is recorded in `SHA256SUMS`, and the quick-start and install commands pull `releases/latest/download/install.ps1` instead of the `main` branch.
+
 ## 0.5.18 — 1 December 2026
 
 ### Added

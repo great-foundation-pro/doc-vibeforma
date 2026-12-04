@@ -12,7 +12,7 @@ The requirements are on [System requirements](/requirements/). For the shortest 
 Open PowerShell and run:
 
 ```powershell
-irm https://raw.githubusercontent.com/FormaMindPro/vibeforma/main/install.ps1 | iex
+irm https://github.com/FormaMindPro/vibeforma/releases/latest/download/install.ps1 | iex
 ```
 
 The script finds Python, downloads the latest released build, installs it, downloads the chosen models and starts the service.
@@ -34,7 +34,7 @@ The installer itself (`install.py`) also takes `--models` — at most one model 
 To pass parameters, save the script first:
 
 ```powershell
-irm https://raw.githubusercontent.com/FormaMindPro/vibeforma/main/install.ps1 -OutFile install.ps1
+irm https://github.com/FormaMindPro/vibeforma/releases/latest/download/install.ps1 -OutFile install.ps1
 .\install.ps1 -Model small -Target D:\VibeForma -NoRun
 ```
 
@@ -178,7 +178,7 @@ A missing or empty folder is a **fresh install** for the installer — the state
 5. Install again into the same place:
 
 ```powershell
-irm https://raw.githubusercontent.com/FormaMindPro/vibeforma/main/install.ps1 -OutFile install.ps1
+irm https://github.com/FormaMindPro/vibeforma/releases/latest/download/install.ps1 -OutFile install.ps1
 .\install.ps1 -Target "$env:LOCALAPPDATA\VibeForma"
 ```
 

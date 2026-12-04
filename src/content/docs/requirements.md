@@ -90,7 +90,7 @@ After the model is on disk, dictation works offline.
 | Storage | Local fixed or removable disks; UNC shares are refused |
 | Parallelism | One file at a time; dictation has priority |
 
-Long files run through the batched inference path on the same loaded model on Whisper; on GigaAM a file is cut into 30-second cues. Short files and dictation stay sequential. The file-mode keys are listed on [Settings reference](/settings-reference/).
+Long files run through the batched inference path on the same loaded model on Whisper; on GigaAM a file runs in 30-second windows. Short files and dictation stay sequential. The file-mode keys are listed on [Settings reference](/settings-reference/).
 
 ## Ports
 

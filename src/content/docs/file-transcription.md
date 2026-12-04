@@ -28,12 +28,12 @@ A file job runs on the engine and checkpoint chosen in settings, not on a per-fi
 
 | Item | Whisper | GigaAM |
 |---|---|---|
-| Segment bounds | the engine's own segments | a 30-second cue per window |
-| Word timings | yes, off by default | no |
-| `prompt`, `temperature`, `clip_timestamps` | yes | no — listed as unavailable |
-| Batched long-file path | yes | no |
+| Segment bounds | the engine's own segments | 30-second windows; SRT/VTT cut by sentences |
+| Word timings | yes, off by default | yes, off by default |
+| `prompt`, `temperature`, `clip_timestamps` | yes | `prompt` unavailable; `clip_timestamps` honoured |
+| Batched long-file path | yes | yes — windows in batches of up to eight |
 
-GigaAM reports one text per 30-second take and no timestamps inside it, so the queue cuts the file into 30-second cues and each cue becomes one segment: TXT, JSON, SRT and VTT keep their timestamps, and the subtitle cue is the window bound. A job that asked for word timestamps, a prompt or clip ranges on GigaAM does not invent them: it names them in `warnings[]` (`word_timestamps_unavailable`, `prompt_unavailable`, `clip_timestamps_unavailable`) and transcribes the whole file without them. A checkpoint that does not take the language, or that is not on disk, is a named refusal before the file is decoded and never starts a download.
+GigaAM runs a file in 30-second windows, but its words carry their own times: a word's time is its own plus its window's start, so times are absolute across the file. SRT and VTT cues are cut by sentences built from those words, not by the window bounds, and TXT, JSON, SRT and VTT keep their timestamps. Speech intervals come from the bundled VAD when `vad.ckpt` is present and from Silero otherwise, with padding and a minimum length, and the windows go to the model in batches of up to eight. A job that asks for `word_timestamps` or `clip_timestamps` gets them; a job that asks for a prompt on GigaAM does not invent it — it names `prompt_unavailable` in `warnings[]` and transcribes the whole file without it. A checkpoint that does not take the language, or that is not on disk, is a named refusal before the file is decoded and never starts a download.
 
 ## Start a file
 
@@ -74,7 +74,7 @@ An error of one file appears in the strip while the batch goes on. A finished re
 
 ## Long files
 
-On Whisper, a file at or above 60 seconds runs through `faster_whisper.BatchedInferencePipeline` on the same loaded model, in 600-second blocks, with the same language, VAD, prompt and anti-hallucination settings. Short files and dictation stay sequential. GigaAM has no batched path: every file runs as its 30-second cues.
+On Whisper, a file at or above 60 seconds runs through `faster_whisper.BatchedInferencePipeline` on the same loaded model, in 600-second blocks, with the same language, VAD, prompt and anti-hallucination settings. Short files and dictation stay sequential. On GigaAM a file runs as 30-second windows, and the windows go to the model in batches of up to eight.
 
 | Key | Default | Meaning |
 |---|---|---|
@@ -89,11 +89,11 @@ The batched path is no longer an unguarded exception: every batched segment is c
 
 - **Invented text is dropped.** A stop list of typical false phrases in Russian and English, a `no_speech_prob` threshold of 0.6, a compression-ratio check of 1.35 on non-speech and a 2-second silence threshold remove text invented on silence and music before it reaches the transcript. A repetition loop the engine reads as speech is kept with a warning.
 - **A broken word-timing block does not fail the file.** An `IndexError` from `find_alignment` in faster-whisper 1.2.1 is caught per block, the block is retried without word timestamps, the warning is logged, and already emitted segments are not repeated.
-- **Per-job control (Whisper).** A job can carry its own `prompt` (up to 1024 characters), `word_timestamps` and `clip_timestamps`; the applied values are reported back by `/jobs/<id>`. A range that is not numeric or runs backwards is refused with `400`. These options stay Whisper's: a GigaAM job reports them in `warnings[]` and runs without them.
+- **Per-job control.** A job can carry its own `prompt` (up to 1024 characters), `word_timestamps` and `clip_timestamps`; the applied values are reported back by `/jobs/<id>`. A range that is not numeric or runs backwards is refused with `400`. `word_timestamps` and `clip_timestamps` are honoured on both engines; `prompt` stays Whisper's, and a GigaAM job reports it in `warnings[]` and runs without it.
 
 ## Subtitle cues
 
-On Whisper, SRT and VTT are cut by sentences, not by the engine's 30-second window: a sentence end or a pause of 0.6 seconds closes a cue, and a seam between windows or 600-second blocks no longer splits a sentence. Without word timings the engine's own segments stand. On GigaAM the cues are the 30-second window bounds, because the checkpoint reports no timestamps inside a take. TXT and JSON keep their shape on both engines.
+On both engines, SRT and VTT are cut by sentences when word timings are available: a sentence end or a pause of 0.6 seconds closes a cue, and a seam between windows or 600-second blocks no longer splits a sentence. On GigaAM the sentence is built from GigaAM's own words, so the cue is no longer the 30-second window bound. Without word timings the engine's own segments stand. TXT and JSON keep their shape on both engines.
 
 ## Limits
 
@@ -130,7 +130,7 @@ The four formats — TXT, JSON, SRT and VTT — are described on [Transcript for
 - It does not translate, label speakers or burn subtitles into video.
 - It does not read from a network share or a cloud drive.
 - It does not require or use `ffmpeg`; decoding is internal.
-- It does not produce word-level timings, an initial prompt or clip ranges on GigaAM; those stay Whisper's and a GigaAM job lists them as unavailable.
+- It does not take an initial prompt on GigaAM; that stays Whisper's, and a GigaAM job names `prompt_unavailable` in `warnings[]` and runs without it.
 - It does not rewrite punctuation: sentence punctuation comes from the active engine, and Silero is not included (ADR 0001).
 - It does not record system audio: a system-audio take writes its own WAV, TXT and SRT on stop (see [Dictation](/dictation/)); this mode transcribes files and folders that already exist.
 

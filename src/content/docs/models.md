@@ -26,7 +26,7 @@ Choose the engine in **Settings → Model & language** → **Dictation engine** 
 | `v4_ctc` | 464 MB | ru, en | The faster v4 checkpoint. |
 | `multilingual_v2_rnnt` | 1.57 GB | ru, en, kk, ky, uz, be, fr, es, ba, ka, hy, ro, tk, az, tg, de, it, nl, pl, pt, tt | 21 languages for dictation and files. |
 
-The weights are downloaded with a progress window and a working Cancel, into `models\gigaam`, and then load offline. One model per engine lives on disk and two in total: the window and the settings offer one GigaAM checkpoint at a time, and a download that would make a third model is refused with the model that occupies the slot and what to delete. With GigaAM as the dictation engine, files and the local API use it too; history re-recognition uses the active engine, or Whisper where it is installed. A GigaAM file is cut into 30-second cues and has no word-level timestamps; TXT, JSON, SRT and VTT are written from those cues.
+The weights are downloaded with a progress window and a working Cancel, into `models\gigaam`, and then load offline. One model per engine lives on disk and two in total: the window and the settings offer one GigaAM checkpoint at a time, and a download that would make a third model is refused with the model that occupies the slot and what to delete. With GigaAM as the dictation engine, files and the local API use it too; history re-recognition uses the active engine, or Whisper where it is installed. A GigaAM file runs in 30-second windows; word timings and clip ranges are honoured, and SRT/VTT cues are cut by sentences, while the initial prompt stays Whisper's. TXT, JSON, SRT and VTT are written from those windows.
 
 ## Whisper: the four models
 

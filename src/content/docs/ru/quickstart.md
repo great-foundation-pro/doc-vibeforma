@@ -23,7 +23,7 @@ description: Установите VibeForma на Windows и продиктуйт
 Откройте PowerShell и выполните:
 
 ```powershell
-irm https://raw.githubusercontent.com/FormaMindPro/vibeforma/main/install.ps1 | iex
+irm https://github.com/FormaMindPro/vibeforma/releases/latest/download/install.ps1 | iex
 ```
 
 Установщик находит Python, скачивает последнюю выпущенную сборку, создаёт виртуальное окружение, ставит зависимости, скачивает модель распознавания, создаёт ярлыки и запускает сервис.
@@ -31,7 +31,7 @@ irm https://raw.githubusercontent.com/FormaMindPro/vibeforma/main/install.ps1 | 
 Чтобы выбрать модель или каталог установки, передайте параметры:
 
 ```powershell
-irm https://raw.githubusercontent.com/FormaMindPro/vibeforma/main/install.ps1 -OutFile install.ps1
+irm https://github.com/FormaMindPro/vibeforma/releases/latest/download/install.ps1 -OutFile install.ps1
 .\install.ps1 -Model small -Target D:\VibeForma
 ```
 

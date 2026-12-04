@@ -14,7 +14,7 @@ description: Найдите симптом, вероятную причину и
 3. Запустите сохранённый скрипт, чтобы увидеть ошибку, а не piping:
 
    ```powershell
-   irm https://raw.githubusercontent.com/FormaMindPro/vibeforma/main/install.ps1 -OutFile install.ps1
+   irm https://github.com/FormaMindPro/vibeforma/releases/latest/download/install.ps1 -OutFile install.ps1
    .\install.ps1 -DryRun
    ```
 
@@ -162,7 +162,7 @@ VibeForma возвращает прежний буфер, только если 
 | Пакет встал на паузу и продолжился позже | Приоритет забрала диктовка | Подождите; пакет продолжится с того же файла. |
 | Полоса прогресса не появляется | Панель скрыта | Покажите панель из трея. |
 | `409 engine_unavailable` | У активного движка нет чекпоинта или весов | Смените движок или скачайте его чекпоинт; задача никогда не подменяется Whisper. |
-| В задаче `word_timestamps_unavailable` | Пословные таймкоды, промпт и диапазоны — за Whisper | Запустите файл на Whisper или примите 30-секундные куски на GigaAM. |
+| В задаче `prompt_unavailable` | Начальный промпт — за Whisper | Запустите файл на Whisper; пословные таймкоды и диапазоны на GigaAM соблюдаются. |
 
 **Ожидаемо:** полоса называет файл, а расшифровка появляется рядом с исходником или под `--out`.
 

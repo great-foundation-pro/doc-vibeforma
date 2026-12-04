@@ -33,7 +33,7 @@ No. VibeForma 0.5.18 is Windows 10/11 only.
 
 ## Can it transcribe audio and video files?
 
-Yes. Files are transcribed on the active engine — Whisper or GigaAM — which take `mp4`, `mkv`, `mov`, `webm`, `mp3`, `wav`, `m4a`, `m4b`, `ogg` and `flac`, one at a time, and can walk a folder as a batch. Results are written as TXT, JSON, SRT or VTT. On GigaAM a file runs in 30-second cues and word-level timings are not available. See [File transcription](/file-transcription/).
+Yes. Files are transcribed on the active engine — Whisper or GigaAM — which take `mp4`, `mkv`, `mov`, `webm`, `mp3`, `wav`, `m4a`, `m4b`, `ogg` and `flac`, one at a time, and can walk a folder as a batch. Results are written as TXT, JSON, SRT or VTT. On GigaAM a file runs in 30-second windows; word timings and clip ranges are honoured, and SRT/VTT cues are cut by sentences, while the initial prompt stays Whisper's. See [File transcription](/file-transcription/).
 
 ## Does file transcription need ffmpeg?
 

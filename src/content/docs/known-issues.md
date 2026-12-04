@@ -36,7 +36,7 @@ This page is the honest boundary of the product. Some limits are deliberate desi
 | No overwrite by default | An existing output is skipped unless `--force` is passed. |
 | Recorded batch failures | A bad file or a duplicate output name is recorded as an error; the rest of the batch continues. |
 | Word timings are off | `file_word_timestamps` adds them to JSON and enables sentence cues in SRT/VTT; it is off by default. |
-| GigaAM files run in 30-second cues | The checkpoint reports no timestamps inside a take, so word timings, the prompt and clip ranges are unavailable and a job names them in `warnings[]`. |
+| GigaAM files run in 30-second windows | Since 0.5.20 word timings and clip ranges are honoured and SRT/VTT cues are cut by sentences; only the initial prompt stays unavailable, and a job names it in `warnings[]`. |
 | Long system-audio takes are not transcribed | A recording longer than `file_max_s` (6 hours) or larger than `file_max_mb` (4 GB) stays a WAV but gets no TXT or SRT. |
 | `Esc` and exit skip the transcript | Both close the WAV safely; neither queues the TXT/SRT pass. The WAV stays and can be transcribed by hand. |
 | Long-file speed depends on hardware | The batched path helps on CUDA; a CPU-only machine is slower. |

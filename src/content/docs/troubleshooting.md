@@ -14,7 +14,7 @@ Find the symptom that matches. Each section names the likely cause, the steps to
 3. Run the saved script to see the error instead of piping it:
 
    ```powershell
-   irm https://raw.githubusercontent.com/FormaMindPro/vibeforma/main/install.ps1 -OutFile install.ps1
+   irm https://github.com/FormaMindPro/vibeforma/releases/latest/download/install.ps1 -OutFile install.ps1
    .\install.ps1 -DryRun
    ```
 
@@ -162,7 +162,7 @@ Turn it on under the history table in **Settings → History**. Turning it off d
 | A batch pauses and resumes later | A dictation took priority | Wait; the batch resumes on the same file. |
 | The progress strip does not appear | The panel is hidden | Show the panel from the tray. |
 | `409 engine_unavailable` | The active engine has no checkpoint or weights | Switch the engine or download its checkpoint; the job never swaps in Whisper. |
-| The job lists `word_timestamps_unavailable` | Word timings, the prompt and clip ranges are Whisper's | Run the file on Whisper, or accept 30-second cues on GigaAM. |
+| The job lists `prompt_unavailable` | The initial prompt is Whisper's | Run the file on Whisper; word timings and clip ranges are honoured on GigaAM. |
 
 **Expected:** the strip names the file, and the transcript appears beside the source or under `--out`.
 

@@ -93,7 +93,7 @@ The CLI talks to the running service over `\\.\pipe\VibeForma-<user>`, created w
 
 Exit codes: `0` success, `1` a service or job error, `2` bad arguments, `3` cancelled, `4` nothing to transcribe in the folder. While the model is loading the call answers `the model is loading` and exits `1`; retry later.
 
-The CLI runs files on the active engine: `--prompt`, `--words` and `--clip` stay Whisper's, and a GigaAM job reports them as unavailable in `warnings[]` instead of inventing them.
+The CLI runs files on the active engine: `--words` and `--clip` are honoured on both engines, `--prompt` stays Whisper's, and a GigaAM job reports the prompt as unavailable in `warnings[]` instead of inventing it.
 
 ## The OpenAI-compatible endpoint
 
@@ -130,7 +130,7 @@ The endpoint answers synchronously while the file is at or below `file_max_sync_
 | `GET /capabilities` | Formats, models, limits, pipe, launcher, `base_url`, `active_engine`, `active_model`, `engines[]`, and the declared `prompt` and `clip_timestamps` |
 | `GET /health` | Live state plus `file_mode`, `jobs_running` and `jobs_queued` |
 
-A job runs on the active engine and its model. On GigaAM a file is cut into 30-second cues, and a job that asks for word timestamps, a prompt or clip ranges names them in `warnings[]` (`word_timestamps_unavailable`, `prompt_unavailable`, `clip_timestamps_unavailable`) and runs without them. A job pauses when a dictation starts and resumes when the service is idle. The HTTP surface answers `409` while a dictation is in progress, so a caller should retry rather than compete with the microphone. A bad range or a prompt longer than 1024 characters is refused with `400`. Details and status codes are on [Local API](/local-api/).
+A job runs on the active engine and its model. On GigaAM a file is cut into 30-second windows, word timestamps and clip ranges are honoured, and a job that asks for a prompt names `prompt_unavailable` in `warnings[]` and runs without it. A job pauses when a dictation starts and resumes when the service is idle. The HTTP surface answers `409` while a dictation is in progress, so a caller should retry rather than compete with the microphone. A bad range or a prompt longer than 1024 characters is refused with `400`. Details and status codes are on [Local API](/local-api/).
 
 ## The MCP server
 

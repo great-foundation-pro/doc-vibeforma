@@ -23,7 +23,7 @@ The full table is on [System requirements](/requirements/).
 Open PowerShell and run:
 
 ```powershell
-irm https://raw.githubusercontent.com/FormaMindPro/vibeforma/main/install.ps1 | iex
+irm https://github.com/FormaMindPro/vibeforma/releases/latest/download/install.ps1 | iex
 ```
 
 The installer finds Python, downloads the latest released build, creates a virtual environment, installs dependencies, downloads the recognition model, creates shortcuts and starts the service.
@@ -31,7 +31,7 @@ The installer finds Python, downloads the latest released build, creates a virtu
 To choose a model or an install directory, pass parameters:
 
 ```powershell
-irm https://raw.githubusercontent.com/FormaMindPro/vibeforma/main/install.ps1 -OutFile install.ps1
+irm https://github.com/FormaMindPro/vibeforma/releases/latest/download/install.ps1 -OutFile install.ps1
 .\install.ps1 -Model small -Target D:\VibeForma
 ```
 

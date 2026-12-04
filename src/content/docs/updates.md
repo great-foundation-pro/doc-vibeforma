@@ -62,7 +62,7 @@ An update to 0.5.18 replaces the application and runs the same installer, so the
 - The installer and **Settings → Model & language** now show a Whisper list and a GigaAM list, each with **Do not download**, instead of one Whisper list. The installer also has a microphone row that writes `input_device` into `config.json`; `--models` takes at most one id per engine and `--input-device` carries the microphone without a window.
 - One model per engine is the rule: at most one Whisper model and one GigaAM checkpoint on disk, two in total. A third download is refused with `slot_taken` before a byte is fetched; deleting a model frees the slot.
 - GigaAM gains `multilingual_v2_rnnt` — 1.57 GB, 21 languages — next to the 464 MB v4 checkpoints. The language menu follows the chosen checkpoint; the weights download through the product's store with a progress window and a working **Cancel**, and a cancelled or failed download leaves nothing behind.
-- File transcription, the CLI and the local HTTP API run on the active engine. On GigaAM a file is cut into 30-second cues; word timings, the prompt and clip ranges stay Whisper's and are listed as unavailable rather than invented.
+- File transcription, the CLI and the local HTTP API run on the active engine. On GigaAM a file runs in 30-second windows; since 0.5.20 word timings and clip ranges are honoured and SRT/VTT cues are cut by sentences, while the prompt stays Whisper's and is listed as unavailable rather than invented.
 - One local HTTP API answers on the active model: `model` and `engine` in a request are refused with `400 model_not_selectable` / `400 engine_not_selectable`, and the old `/whisper/v1` and `/gigaam/v1` channels answer `410 api_retired` pointing at `/v1`. `/capabilities` and `location.json` publish `base_url`, `active_engine`, `active_model` and `engines[]`.
 - A GigaAM-only install is legal: leaving Whisper out starts the service on GigaAM, and a GigaAM failure names what is really available instead of promising Whisper.
 - An installation that predates 0.5.13 still gets its `[step] GigaAM (pip)` wheels during the update: the installer continues from the step that needs work.
@@ -83,7 +83,7 @@ If the update fails, the previous installation is restored from the backup. If t
 Download the latest release and run the installer again. The installer detects the existing installation, keeps the data and continues from the step that needs work.
 
 ```powershell
-irm https://raw.githubusercontent.com/FormaMindPro/vibeforma/main/install.ps1 -OutFile install.ps1
+irm https://github.com/FormaMindPro/vibeforma/releases/latest/download/install.ps1 -OutFile install.ps1
 .\install.ps1
 ```
 
