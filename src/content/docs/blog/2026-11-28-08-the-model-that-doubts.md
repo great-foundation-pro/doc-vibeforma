@@ -1,12 +1,12 @@
 ---
-title: The model that doubts
-description: How model confidence stopped being thrown away — a draft with underlined words, re-recognition and history with audio.
+title: "When the model doubts: local dictation with a visible draft"
+description: How VibeForma stopped throwing model confidence away — doubtful words wait in a draft, with re-recognition and audio history.
 date: 2026-11-28T11:00:00
 authors: forma
 excerpt: "A confident mistake is worse than a visible doubt. In 0.5.0 the app stopped inserting doubtful text blindly: uncertain words wait in a draft until you decide."
 cover:
   image: ../../../assets/blog/08-the-model-that-doubts.jpg
-  alt: A dark glass panel with a line of ice glyphs, one glyph glowing magenta and underlined with a cyan line.
+  alt: A dark glass panel with a line of ice glyphs, one glyph glowing magenta and underlined with a cyan line — a local dictation draft that shows doubt.
 tags:
   - confidence
   - draft

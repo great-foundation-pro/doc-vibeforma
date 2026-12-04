@@ -1,12 +1,12 @@
 ---
-title: Hearing what the computer hears
-description: System audio through WASAPI loopback, live subtitles and WAV/TXT/SRT recording — without a virtual cable or a cloud.
+title: "What the computer hears: local system-audio subtitles"
+description: System audio through WASAPI loopback, live subtitles and WAV/TXT/SRT recording in VibeForma — without a virtual cable or a cloud.
 date: 2026-11-28T13:00:00
 authors: forma
-excerpt: "The microphone hears the room. The computer hears what it plays. In 0.4.1 VibeForma learned to take system audio; in 0.5.0, to show its live subtitles."
+excerpt: The microphone hears the room. The computer hears what it plays. In 0.4.1 VibeForma learned to take system audio; in 0.5.0, to show its live subtitles.
 cover:
   image: ../../../assets/blog/06-hearing-what-the-computer-hears.jpg
-  alt: A dark room with a laptop, a cyan soundwave blooming from the screen into subtitle-like bars.
+  alt: A dark room with a laptop, a cyan soundwave blooming from the screen into subtitle bars — local system-audio subtitles.
 tags:
   - system-audio
   - subtitles

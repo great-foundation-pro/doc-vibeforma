@@ -1,12 +1,12 @@
 ---
-title: The first sound
-description: How the closed loop of press, speak and insert came together in one day — and why the magic is the chain, not the model.
+title: "The first sound of local dictation: press, speak, text"
+description: How VibeForma's first local dictation loop came together in one day — press, speak, insert — and why the magic is the chain, not the model.
 date: 2026-11-28T17:00:00
 authors: forma
-excerpt: "The first VibeForma release was not a model demo. It was a closed loop: microphone, Whisper, clipboard, insertion, restore. Trust in it is built from small things."
+excerpt: "The first VibeForma release was not a model demo. It was a closed loop: microphone, Whisper, clipboard, insertion, restore — trust built from small things."
 cover:
   image: ../../../assets/blog/02-the-first-sound.jpg
-  alt: A dark microphone with a thin thread of cyan light turning into a line of abstract glyphs.
+  alt: A dark microphone with a thin thread of cyan light turning into a line of abstract glyphs — the first local dictation loop.
 tags:
   - chronicle
   - dictation

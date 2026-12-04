@@ -1,12 +1,12 @@
 ---
-title: The site as the other half
-description: Why a local tool has to explain itself, and how vibeforma.pro appeared — documentation, a blog and a development journal.
+title: "Why a local dictation app needs a site: VibeForma's story"
+description: Why a local dictation app has to explain itself, and how vibeforma.pro appeared — documentation, a blog and a development journal.
 date: 2026-11-28T16:00:00
 authors: forma
-excerpt: "A local app has no cloud dashboard that explains everything. It has the app and the site. That is why the site is not marketing — it is the other half of the product."
+excerpt: A local app has no cloud dashboard that explains everything. It has the app and the site. That is why the site is not marketing — it is the other half of the product.
 cover:
   image: ../../../assets/blog/03-the-site-as-the-other-half.jpg
-  alt: A dark desk seen from above, a glowing screen with a grid of documentation cards and a thin cyan line to a paper notebook.
+  alt: A dark desk seen from above, a glowing screen with documentation cards and a thin cyan line to a paper notebook — the site of a local dictation app.
 tags:
   - site
   - documentation

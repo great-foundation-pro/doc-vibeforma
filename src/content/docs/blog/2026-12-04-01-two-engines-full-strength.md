@@ -1,12 +1,12 @@
 ---
 title: Two engines, full strength
-description: Release 0.5.18 gives Whisper and GigaAM a model each, asks for both engines and the microphone at install, makes a GigaAM-only install legal, and leaves one local API on the active model.
+description: Release 0.5.18 gives Whisper and GigaAM a model each, asks for both at install, and leaves one local API on whichever engine is active.
 date: 2026-12-04T12:00:00
 authors: forma
 excerpt: "Two engines are easy to add and hard to live with. 0.5.18 ends the guest status: one model per engine, both asked at install, and one local API that answers with whichever engine is active."
 cover:
   image: ../../../assets/blog/12-two-engines-full-strength-en.jpg
-  alt: A dark cosmic background with a glowing green neural tree of light.
+  alt: A dark cosmic background with a glowing green neural tree of light — two local dictation engines, Whisper and GigaAM, at full strength.
 tags:
   - engines
   - GigaAM

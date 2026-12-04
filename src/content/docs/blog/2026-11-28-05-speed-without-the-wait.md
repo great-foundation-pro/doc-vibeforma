@@ -1,12 +1,12 @@
 ---
-title: "Speed: why the text waited twenty seconds"
-description: How we removed the rare 10–20 second waits before the final text and made long files 5.21× faster.
+title: "Local dictation speed: why the text waited twenty seconds"
+description: How VibeForma removed the rare 10–20 second waits before the final text in local dictation and made long files 5.21× faster.
 date: 2026-11-28T14:00:00
 authors: forma
-excerpt: "A short phrase, but the text appears twenty seconds later. The cause was not the model but who held the engine. The fix is not a faster model — it is a schedule."
+excerpt: A short phrase, but the text appears twenty seconds later. The cause was not the model but who held the engine. The fix is not a faster model — it is a schedule.
 cover:
   image: ../../../assets/blog/05-speed-without-the-wait.jpg
-  alt: A long cyan light trail across a dark grid, one sharp point, a dissolving clock face.
+  alt: A long cyan light trail across a dark grid, one sharp point and a dissolving clock face — local dictation without the wait.
 tags:
   - speed
   - performance

@@ -1,12 +1,12 @@
 ---
-title: "A long thought does not break"
-description: How continuous dictation arrived in 0.5.0 — no 120-second limit, cutting on pauses, and a memory safety valve.
+title: "Continuous local dictation: a long thought that never breaks"
+description: "How continuous dictation arrived in VibeForma 0.5.0: no 120-second limit, cutting on pauses instead of a timer, and a memory safety valve."
 date: 2026-11-28T12:00:00
 authors: forma
 excerpt: "The old dictation broke at 120 seconds. Continuous dictation cuts on pauses, not on a timer: a pause is a sentence boundary, not a stop command."
 cover:
   image: ../../../assets/blog/07-a-long-thought.jpg
-  alt: One unbroken cyan ribbon of light flows over a dark landscape and never tears.
+  alt: One unbroken cyan ribbon of light flows over a dark landscape and never tears — continuous local dictation.
 tags:
   - continuous-dictation
   - vad

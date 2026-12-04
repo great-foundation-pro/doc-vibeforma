@@ -1,12 +1,12 @@
 ---
-title: To be continued does not follow
-description: How VibeForma stopped inserting an invented “To be continued” — and why it took three releases.
+title: Why Whisper invents 'To be continued' — and the local fix
+description: How VibeForma stopped Whisper from inserting an invented 'To be continued' into dictation — and why the fix took three releases.
 date: 2026-11-28T09:00:00
 authors: forma
-excerpt: "You dictate a work message, insert it — and at the end it says “To be continued...”. You never said that. The model's most human mistake turned out to be the hardest to fix."
+excerpt: You dictate a work message, insert it — and at the end it says “To be continued...”. You never said that. The model's most human mistake turned out to be the hardest to fix.
 cover:
   image: ../../../assets/blog/10-to-be-continued-does-not-follow.jpg
-  alt: A dark soundwave whose last segment dissolves into static, with a thin magenta cut line before it.
+  alt: A dark soundwave whose last segment dissolves into static before a thin magenta cut line — Whisper's invented ending stopped by local dictation.
 tags:
   - hallucinations
   - trust

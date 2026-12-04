@@ -1,9 +1,9 @@
 ---
-title: The VibeForma documentation site is open
-description: "The first version of the documentation: five sections in English and Russian, a blog and a development journal."
+title: "VibeForma documentation site: docs, blog, journal"
+description: "The VibeForma documentation site is open: five sections in English and Russian, a blog and a development journal, all in one place."
 date: 2026-11-21
 authors: forma
-excerpt: The first version of the VibeForma documentation is online — five sections in English and Russian, a blog and a development journal.
+excerpt: "Five sections, two languages, a blog and a journal: the first version of the VibeForma documentation is online."
 ---
 
 The VibeForma documentation now has its own site. The first version describes the product from several sides and keeps a public record of how the site itself is built.

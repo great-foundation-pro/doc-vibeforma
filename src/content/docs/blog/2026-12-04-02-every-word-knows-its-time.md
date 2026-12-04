@@ -1,12 +1,12 @@
 ---
 title: Every word knows its time
-description: Release 0.5.20 gives GigaAM word-level timestamps, subtitles cut by sentences, streaming from memory, VAD and batches in file jobs, and a silence-and-repeat filter in dictation.
+description: Release 0.5.20 gives GigaAM word-level timestamps, subtitles cut by sentences, streaming from memory, VAD in files, and a silence-and-repeat filter.
 date: 2026-12-04T12:00:00
 authors: forma
-excerpt: "A transcript without timing is a paragraph that has forgotten where it came from. 0.5.20 gives GigaAM words of its own — absolute times across the take and the file, and subtitles cut by sentences instead of windows."
+excerpt: A transcript without timing is a paragraph that has forgotten where it came from. 0.5.20 gives GigaAM words of its own — absolute times across the take and the file, and subtitles cut by sentences instead of windows.
 cover:
   image: ../../../assets/blog/13-every-word-knows-its-time-en.jpg
-  alt: A dark cosmic background with a glowing green neural tree of light.
+  alt: A dark cosmic background with a glowing green neural tree of light — word-level timestamps and sentence-cut subtitles in local dictation.
 tags:
   - GigaAM
   - timestamps

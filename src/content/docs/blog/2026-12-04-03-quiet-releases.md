@@ -1,12 +1,12 @@
 ---
 title: The quiet releases that hold the house
-description: Releases 0.5.19 and 0.5.21–0.5.24 — an install script pinned to its release with SHA-256, a code-cleanliness gate, the brand icon in the taskbar, and two installs that stop fighting over location.json.
+description: "Releases 0.5.19 and 0.5.21–0.5.24: a pinned installer with SHA-256, a code-cleanliness gate, the brand icon in the taskbar, and installs that stop fighting."
 date: 2026-12-04T12:00:00
 authors: forma
-excerpt: "Most releases do not announce themselves. They are a checksum, a comment cleaned of its diary, an icon that stops being Python's. These are the releases that decide whether the loud ones can be trusted."
+excerpt: Most releases do not announce themselves. They are a checksum, a comment cleaned of its diary, an icon that stops being Python's. These are the releases that decide whether the loud ones can be trusted.
 cover:
   image: ../../../assets/blog/14-quiet-releases-en.jpg
-  alt: A dark cosmic background with a glowing green neural tree of light.
+  alt: A dark cosmic background with a glowing green neural tree of light — quiet releases that keep local dictation trustworthy.
 tags:
   - release
   - installation

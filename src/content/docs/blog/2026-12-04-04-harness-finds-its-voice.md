@@ -1,12 +1,12 @@
 ---
-title: The harness finds its voice
-description: "VibeForma 1.1.0 for DeepSeek Harness — a microphone in the chat, agent tools for the audio and video on your disk, and a setup master that installs VibeForma when the machine has none."
+title: DeepSeek Harness finds its voice
+description: "VibeForma 1.1.0 for DeepSeek Harness: a microphone in the chat, agent tools for audio and video on disk, and a setup master for missing installs."
 date: 2026-12-04T13:00:00
 authors: forma
-excerpt: "The harness could read, write and run. It could not hear. Now it has a microphone in the chat, tools for the files on your disk, and a hand that reaches for the installer when the app is not there yet."
+excerpt: The harness could read, write and run. It could not hear. Now it has a microphone in the chat, tools for the files on your disk, and a hand that reaches for the installer when the app is not there yet.
 cover:
   image: ../../../assets/blog/15-harness-finds-its-voice-en.jpg
-  alt: A dark cosmic background with a glowing green neural tree of light.
+  alt: A dark cosmic background with a glowing green neural tree of light — DeepSeek Harness getting a local voice through the VibeForma plugin.
 tags:
   - DeepSeek Harness
   - plugin

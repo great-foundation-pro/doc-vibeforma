@@ -1,12 +1,12 @@
 ---
-title: "Files: a second entrance"
-description: How VibeForma learned to take more than a microphone — files, folders, a queue with dictation priority, an API and MCP.
+title: "Files as a second entrance: local speech-to-text for media"
+description: "How VibeForma turned one local speech-to-text engine into a file tool: audio and video, folders, a queue with dictation priority, an API and MCP."
 date: 2026-11-28T15:00:00
 authors: forma
-excerpt: "The microphone is not the only source of speech. In 0.3.0 the same engine learned to take files; in 0.4.0, whole folders. The queue is built so dictation always comes first."
+excerpt: The microphone is not the only source of speech. In 0.3.0 the same engine learned to take files; in 0.4.0, whole folders. The queue is built so dictation always comes first.
 cover:
   image: ../../../assets/blog/04-files-a-second-entrance.jpg
-  alt: A dark archive of film strips and audio waves flowing into a glowing cyan aperture.
+  alt: A dark archive of film strips and audio waves flowing into a glowing cyan aperture — local speech-to-text for files and folders.
 tags:
   - files
   - queue

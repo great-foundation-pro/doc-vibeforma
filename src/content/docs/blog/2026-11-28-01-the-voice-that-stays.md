@@ -1,12 +1,12 @@
 ---
-title: The voice that stays with you
-description: Why VibeForma runs locally — no cloud, no account, no telemetry — and why that is a stance, not a feature.
+title: "VibeForma: local voice dictation that stays with you"
+description: "Why VibeForma keeps voice dictation local: no cloud, no account, no telemetry, and why that is a product stance, not a feature."
 date: 2026-11-28T18:00:00
 authors: forma
-excerpt: "We speak faster than we type. But voice assistants take the speech to the cloud. VibeForma starts from a different decision: the voice stays with the person."
+excerpt: "We speak faster than we type, yet voice assistants take the speech to the cloud. VibeForma starts from a different decision: the voice stays with the person."
 cover:
   image: ../../../assets/blog/01-the-voice-that-stays.jpg
-  alt: A glowing voice waveform turning into a sharp geometric mark on a dark background.
+  alt: A glowing voice waveform turning into a sharp geometric mark on a dark background — local dictation that stays on your machine.
 tags:
   - idea
   - privacy
