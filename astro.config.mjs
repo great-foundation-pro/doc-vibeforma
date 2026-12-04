@@ -37,6 +37,42 @@ const giscusIds = existsSync(giscusIdsPath)
   ? JSON.parse(readFileSync(giscusIdsPath, 'utf8'))
   : null;
 
+// starlight-page-feedback 0.1.0 ships built-in strings for en/zh/ja/es/fr/de/pt/ko
+// only, so `lang="ru"` pages fall back to English. Upstream stays frozen at 0.1.0
+// (no `ru` is coming) and node_modules is not ours to patch. `exclude: ['*']`
+// silences the plugin's own widget; the public `client` is called from this
+// site's page script instead, with Russian labels on `ru` pages and the
+// plugin's defaults everywhere else.
+const PAGE_FEEDBACK_RU = {
+  question: 'Была ли эта страница полезной?',
+  yes: 'Да',
+  no: 'Нет',
+  thanks: 'Спасибо за отзыв.',
+  what: 'Что вы искали?',
+  placeholder: 'Расскажите, чего не хватало или что было непонятно',
+  send: 'Отправить',
+  sent: 'Отправлено. Спасибо.',
+  issue: 'Открыть issue на GitHub',
+};
+
+const pageFeedbackLocale = {
+  name: 'site-page-feedback-locale',
+  hooks: {
+    'astro:config:setup': ({ injectScript }) => {
+      injectScript(
+        'page',
+        `
+import initPageFeedback from 'starlight-page-feedback/client';
+const labels = (document.documentElement.lang || 'en').toLowerCase().startsWith('ru')
+  ? ${JSON.stringify(PAGE_FEEDBACK_RU)}
+  : {};
+initPageFeedback({ github: 'FormaMindPro/vibeforma', event: 'Docs Feedback', analytics: true, exclude: [], labels });
+`
+      );
+    },
+  },
+};
+
 // https://starlight.astro.build/
 export default defineConfig({
   // Placeholder production domain; see README.md ("Publication chain").
@@ -116,6 +152,9 @@ export default defineConfig({
         starlightPageFeedback({
           github: 'FormaMindPro/vibeforma',
           event: 'Docs Feedback',
+          // The site injects its own localized call below; keep the plugin
+          // from adding a second widget.
+          exclude: ['*'],
         }),
         starlightLinksValidator({ failOnError: false }),
         starlightLlmsTxt(),
@@ -393,5 +432,6 @@ export default defineConfig({
         },
       ],
     }),
+    pageFeedbackLocale,
   ],
 });
