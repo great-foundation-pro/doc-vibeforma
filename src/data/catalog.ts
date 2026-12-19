@@ -28,12 +28,12 @@ export const catalogIntro: Record<
   en: {
     kicker: 'Features',
     titleHtml: 'What already <em>works</em>',
-    copy: 'The section that lays out everything the product does in v0.6.9: twelve categories, each with its own sections.',
+    copy: 'The full catalog of VibeForma v0.6.9: sixteen categories — including bot-free Meetings, Screenshot + Draw, VoiceStudio ASR, OpenCode Go, MCP tools, and verified security.',
   },
   ru: {
     kicker: 'Функционал',
     titleHtml: 'То, что уже <em>работает</em>',
-    copy: 'Раздел, где расписан весь функционал v0.6.9: двенадцать категорий, у каждой — свои разделы.',
+    copy: 'Полный каталог VibeForma v0.6.9: шестнадцать категорий — включая Встречи без бота, Скриншот + рисование, VoiceStudio ASR, OpenCode Go, MCP-инструменты и проверенную безопасность.',
   },
 };
 
@@ -69,11 +69,11 @@ export const releaseStrip: {
   },
   chips: [
     { key: 'meetings', label: { en: 'Meetings without a bot (WASAPI + portrait HUD)', ru: 'Встречи без бота (WASAPI + портретный HUD)' } },
-    { key: 'files-cli', label: { en: 'Search, CLI & 5 read-only Meetings MCP tools', ru: 'Поиск, CLI и 5 read-only MCP-инструментов встреч' } },
+    { key: 'search-mcp', label: { en: 'Search, CLI & 5 read-only Meetings MCP tools', ru: 'Поиск, CLI и 5 read-only MCP-инструментов встреч' } },
     { key: 'visual-ai', label: { en: 'Screenshot + drawing pasted via CF_DIB', ru: 'Скриншот + рисование со вставкой через CF_DIB' } },
-    { key: 'visual-ai', label: { en: 'OpenCode Go (muse-ember-1.1) cleanup & agent mode', ru: 'OpenCode Go (muse-ember-1.1): очистка и режим агента' } },
-    { key: 'visual-ai', label: { en: 'VoiceStudio external ASR (zero duplicate Whisper)', ru: 'Внешний ASR VoiceStudio (без дублей Whisper)' } },
-    { key: 'privacy', label: { en: '69-fix security audit & SHA256SUMS-verified updater', ru: 'Аудит безопасности (69 исправлений) и SHA256SUMS-обновлятор' } },
+    { key: 'opencode-go', label: { en: 'OpenCode Go (muse-ember-1.1) cleanup & agent mode', ru: 'OpenCode Go (muse-ember-1.1): очистка и режим агента' } },
+    { key: 'voicestudio', label: { en: 'VoiceStudio external ASR (zero duplicate Whisper)', ru: 'Внешний ASR VoiceStudio (без дублей Whisper)' } },
+    { key: 'hex-audit', label: { en: '69-fix audit, SHA256SUMS & Hex comparison', ru: 'Аудит (69 правок), SHA256SUMS и сравнение с Hex' } },
   ],
   link: {
     label: { en: 'All changes', ru: 'Все изменения' },
@@ -709,135 +709,181 @@ export const catalog: CatalogCategory[] = [
   {
     key: 'meetings',
     no: '11',
-    image: '09-system-audio.webp',
+    image: '11-meetings.webp',
     flag: { en: '0.6.5–0.6.9', ru: '0.6.5–0.6.9' },
     title: { en: 'Meetings without a bot', ru: 'Встречи без бота' },
     tagline: {
-      en: 'Dual-stream WASAPI capture, portrait floating HUD, offline full-text search, CLI and 5 read-only MCP tools.',
-      ru: 'Двухпоточный захват WASAPI, портретный HUD, офлайн-поиск по тексту, CLI и 5 read-only MCP-инструментов.',
+      en: 'Dual-stream WASAPI capture (You / Them), portrait floating HUD, chapters and MD/SRT/VTT exports.',
+      ru: 'Двухпоточный захват WASAPI («Я / Они»), портретный HUD, главы и экспорт MD/SRT/VTT.',
     },
     desc: {
       en: 'Record calls locally with zero meeting bots: microphone (You) and system output WASAPI loopback (Them) on a single monotonic clock.',
-      ru: 'Записывайте созвоны локально без ботов: микрофон («Вы») и системный вывод WASAPI loopback («Собеседник») на единых монотонных часах.',
+      ru: 'Записывайте созвоны локально без ботов: микрофон («Я») и системный вывод WASAPI loopback («Они») на единых монотонных часах.',
     },
     items: {
       en: [
-        {
-          t: 'Live dual-stream capture (you / them): automatic loopback reconnect, mono (2, 1) HFP headset fallback, and pause/resume so live dictation always gets the microphone unobstructed.',
-          tag: '0.6.6',
-        },
-        {
-          t: 'Portrait floating Meetings HUD (348×560): dual audio meters, live segment search with highlighting, saved meeting picker, and MD/SRT/Notes/Folder actions.',
-          tag: '0.6.6',
-        },
-        {
-          t: 'Local store with retention policy (24h / 7d / 30d / forever moving expired entries into _trash/), opt-in raw WAV (meetings_save_audio), local heuristic chapters/summary, and optional OpenCode V2 writer.',
-          tag: '0.6.5',
-        },
-        {
-          t: 'Offline full-text search (app/meeting_search.py) with root stemming across saved transcripts without launching the desktop app or loading a model.',
-          tag: '0.6.7',
-        },
-        {
-          t: 'Standalone read-only Meetings CLI (app/meetings_cli.py): list, show, chapters, search, export (md/srt/vtt) with --json, --since, --from, --to and exit codes 0/2/3.',
-          tag: '0.6.7',
-        },
-        {
-          t: 'Five read-only Meetings MCP tools: vibeforma_meetings_list, vibeforma_meeting_search, vibeforma_meeting_transcript (cursor-paginated, speaker filter), vibeforma_meeting_notes, vibeforma_meeting_chapters.',
-          tag: '0.6.7',
-        },
+        { t: 'Live dual-stream capture (you / them) with auto-reconnect, mono (2, 1) Bluetooth HFP fallback, and pause/resume so live dictation keeps the microphone unobstructed.', tag: '0.6.6' },
+        { t: 'Portrait floating Meetings HUD (348×560): dual meters, live search, saved meeting picker, and MD/SRT/Notes/Folder buttons.', tag: '0.6.6' },
+        { t: 'Local store with retention policy (24h / 7d / 30d / forever into _trash/), opt-in raw WAV, and local heuristic chapters/summary.', tag: '0.6.5' },
+        { t: 'Thread-safe per-generation stop events, crash-proof JSON/JSONL parsing, sorted segments, and sanitized SRT/VTT exports.', tag: '0.6.9' },
       ],
       ru: [
-        {
-          t: 'Живой двухпоточный захват (you / them): автопереподключение loopback, резервный моно-режим (2, 1) для HFP-гарнитур и pause/resume, чтобы диктовка всегда получала микрофон без помех.',
-          tag: '0.6.6',
-        },
-        {
-          t: 'Портретный плавающий HUD встреч (348×560): два индикатора уровня, живой поиск по сегментам с подсветкой, выбор сохранённых встреч и кнопки MD/SRT/Notes/Folder.',
-          tag: '0.6.6',
-        },
-        {
-          t: 'Локальное хранилище с политикой хранения (24h / 7d / 30d / forever с переносом в _trash/), opt-in запись сырого WAV (meetings_save_audio), локальные главы/сводка и опциональный OpenCode V2.',
-          tag: '0.6.5',
-        },
-        {
-          t: 'Офлайн-поиск по полному тексту (app/meeting_search.py) со стеммингом без запуска приложения и без загрузки модели.',
-          tag: '0.6.7',
-        },
-        {
-          t: 'Автономный read-only CLI встреч (app/meetings_cli.py): list, show, chapters, search, export (md/srt/vtt) с --json, --since, --from, --to и кодами возврата 0/2/3.',
-          tag: '0.6.7',
-        },
-        {
-          t: 'Пять read-only MCP-инструментов встреч: vibeforma_meetings_list, vibeforma_meeting_search, vibeforma_meeting_transcript (пагинация и фильтр по говорящему), vibeforma_meeting_notes, vibeforma_meeting_chapters.',
-          tag: '0.6.7',
-        },
+        { t: 'Живой двухпоточный захват («Я / Они») с автопереподключением, моно-режимом (2, 1) для Bluetooth HFP и паузой/возобновлением для диктовки.', tag: '0.6.6' },
+        { t: 'Портретный плавающий HUD встреч (348×560): два индикатора уровня, живой поиск, выбор встреч и экспорт MD/SRT/Notes/Folder.', tag: '0.6.6' },
+        { t: 'Локальное хранилище с политикой сроков (24h / 7d / 30d / forever в _trash/), opt-in сырой WAV и локальные главы/сводка.', tag: '0.6.5' },
+        { t: 'Потокобезопасные события остановки, устойчивость к битым JSON/JSONL, сортировка сегментов и безопасный экспорт SRT/VTT.', tag: '0.6.9' },
       ],
     },
     docs: { en: '/dictation/', ru: '/ru/dictation/' },
-    wide: true,
   },
   {
     key: 'visual-ai',
     no: '12',
-    image: '02-panel.webp',
-    flag: { en: '0.6.0–0.6.9', ru: '0.6.0–0.6.9' },
-    title: { en: 'Screenshot + Draw, OpenCode Go & VoiceStudio', ru: 'Скриншот + рисование, OpenCode Go и VoiceStudio' },
+    image: '12-visual-draw.webp',
+    flag: { en: '0.6.4–0.6.9', ru: '0.6.4–0.6.9' },
+    title: { en: 'Screenshot + Draw (CF_DIB)', ru: 'Скриншот + рисование (CF_DIB)' },
     tagline: {
-      en: 'Annotate multi-monitor screenshots straight into CF_DIB, rewrite via OpenCode Go, and reuse VoiceStudio ASR.',
-      ru: 'Рисуйте поверх скриншотов со вставкой через CF_DIB, чистите текст через OpenCode Go и переиспользуйте VoiceStudio ASR.',
+      en: 'Select across monitors, circle with pen/box/arrow, speak, and paste the image directly from clipboard.',
+      ru: 'Выделите на любом мониторе, обведите пером/рамкой/стрелкой, скажите и вставьте прямо из буфера обмена.',
     },
     desc: {
-      en: 'Visual dictation, optional loopback OpenCode V2 rewriting, and external OpenAI-compatible ASR — all wired into the Connection tab and HUD.',
-      ru: 'Визуальная диктовка, опциональная постобработка через локальный OpenCode V2 и внешний OpenAI-совместимый ASR — всё на вкладке «Подключение» и в HUD.',
+      en: 'Two-step multi-monitor screenshot annotation paired with dictation — zero leftover PNG files and zero broken markdown links.',
+      ru: 'Двухшаговый редактор скриншотов на нескольких мониторах с диктовкой — без мусора на диске и битых ссылок.',
     },
     items: {
       en: [
-        {
-          t: 'Two-step multi-monitor screenshot & drawing editor (app/annotate.py): native 1:1 DPI v2 selector, freehand pen (1), highlight box (2), vector arrow (3), numbered points (4), 4 colors and Ctrl+Z undo.',
-          tag: '0.6.4',
-        },
-        {
-          t: 'Direct Windows CF_DIB clipboard image paste (default annotate_output: "clipboard"): pastes the annotated image via layout-independent Ctrl+VK_V ahead of your text with zero leftover files.',
-          tag: '0.6.4',
-        },
-        {
-          t: 'OpenCode V2 / OpenCode Go (opencode-go/muse-ember-1.1) post-ASR cleanup & agent_prompt mode: loopback service discovery, short-dictation fast path (opencode_min_words), voice rewrite trigger, and 16 KB style guide file.',
-          tag: '0.6.4',
-        },
-        {
-          t: 'Per-app OpenCode profiles: all five opencode_* keys preserved and validated per application rule, plus optional OpenCode V2 vision analysis.',
-          tag: '0.6.9',
-        },
-        {
-          t: 'VoiceStudio external ASR (external_asr_url, OpenAI-compatible): replaces the local Whisper slot with zero duplicate 2+ GB weights, masked Bearer token, live probe, and health-gated duplicate cleanup.',
-          tag: '0.6.0',
-        },
+        { t: 'Native 1:1 DPI v2 selector across multiple monitors with typed 64-bit Win32 GetMonitorInfoW.', tag: '0.6.9' },
+        { t: 'Drawing tools: freehand pen (1), highlight box (2), vector arrow (3), numbered points (4), 4 colors and Ctrl+Z undo.', tag: '0.6.4' },
+        { t: 'Direct Windows CF_DIB clipboard paste via layout-independent Ctrl+VK_V ahead of your transcribed text.', tag: '0.6.4' },
+        { t: 'Toolbar measured after creating buttons so narrow crops never clip Done/Cancel; vision description is opt-in only.', tag: '0.6.9' },
       ],
       ru: [
-        {
-          t: 'Двухшаговый редактор скриншотов для нескольких мониторов (app/annotate.py): выбор области 1:1 DPI v2, перо (1), рамка (2), векторная стрелка (3), нумерованные точки (4), 4 цвета и отмена Ctrl+Z.',
-          tag: '0.6.4',
-        },
-        {
-          t: 'Прямая вставка изображения через CF_DIB (annotate_output: "clipboard" по умолчанию): картинка вставляется независимым от раскладки Ctrl+VK_V перед вашим текстом без лишних файлов на диске.',
-          tag: '0.6.4',
-        },
-        {
-          t: 'OpenCode V2 / OpenCode Go (opencode-go/muse-ember-1.1): очистка текста и режим agent_prompt, локальное обнаружение сервиса, быстрый путь для коротких фраз (opencode_min_words), голосовой триггер перезаписи и файл стиля до 16 КБ.',
-          tag: '0.6.4',
-        },
-        {
-          t: 'Профили OpenCode для отдельных приложений: все пять ключей opencode_* сохраняются и проверяются на уровне правил, плюс опциональный vision-анализ.',
-          tag: '0.6.9',
-        },
-        {
-          t: 'Внешний ASR VoiceStudio (external_asr_url, OpenAI-совместимый): заменяет локальный слот Whisper без дублирования 2+ ГБ весов, с маскированным Bearer-токеном, живой проверкой и безопасным удалением дублей.',
-          tag: '0.6.0',
-        },
+        { t: 'Нативный выбор области 1:1 DPI v2 на нескольких мониторах с типизированным 64-битным GetMonitorInfoW.', tag: '0.6.9' },
+        { t: 'Инструменты: перо (1), рамка (2), векторная стрелка (3), нумерованные точки (4), 4 цвета и отмена Ctrl+Z.', tag: '0.6.4' },
+        { t: 'Прямая вставка через буфер обмена Windows CF_DIB (Ctrl+VK_V) перед вашим распознанным текстом.', tag: '0.6.4' },
+        { t: 'Размер тулбара считается после создания кнопок — «Готово»/«Отмена» не обрезаются; vision-описание строго опционально.', tag: '0.6.9' },
+      ],
+    },
+    docs: { en: '/interface/', ru: '/ru/interface/' },
+  },
+  {
+    key: 'voicestudio',
+    no: '13',
+    image: '13-voicestudio.webp',
+    flag: { en: '0.6.0–0.6.9', ru: '0.6.0–0.6.9' },
+    title: { en: 'VoiceStudio & External ASR', ru: 'VoiceStudio и внешний ASR' },
+    tagline: {
+      en: 'Pull Whisper and other OpenAI-compatible speech engines from VoiceStudio without duplicating 2+ GB of weights.',
+      ru: 'Подтягивайте Whisper и другие движки из VoiceStudio без дублирования 2+ ГБ моделей на диске.',
+    },
+    desc: {
+      en: 'Pair GigaAM from GigaChat with your existing VoiceStudio server over loopback — one installation of Whisper weights, two apps powered.',
+      ru: 'Сочетайте GigaAM от GigaChat с уже установленным сервером VoiceStudio — одна копия весов Whisper обслуживает сразу два приложения.',
+    },
+    items: {
+      en: [
+        { t: 'Replaces the local Whisper slot via OpenAI-compatible external_asr_url (default VoiceStudio http://127.0.0.1:3900) and --external-asr-url.', tag: '0.6.0' },
+        { t: 'Saves 2.2+ GB of disk space by removing duplicate local Whisper weights behind a live health-gated cleanup flow.', tag: '0.6.0' },
+        { t: 'Works cleanly at startup, on live settings save (slot invalidation), and when local model is empty (model="").', tag: '0.6.9' },
+        { t: 'Dedicated Connection tab with masked Bearer token, live endpoint probe, and unlocked engine selector.', tag: '0.6.6' },
+      ],
+      ru: [
+        { t: 'Заменяет локальный слот Whisper через OpenAI-совместимый external_asr_url (VoiceStudio http://127.0.0.1:3900) и флаг --external-asr-url.', tag: '0.6.0' },
+        { t: 'Экономит 2,2+ ГБ диска благодаря безопасному удалению дублей Whisper после проверки доступности сервера.', tag: '0.6.0' },
+        { t: 'Стабильно работает на старте, при горячем сохранении настроек и при пустом model="".', tag: '0.6.9' },
+        { t: 'Отдельная вкладка «Подключение» с маскированным токеном, живой проверкой и разблокированным выбором движка.', tag: '0.6.6' },
       ],
     },
     docs: { en: '/agents/', ru: '/ru/agents/' },
-    wide: true,
+  },
+  {
+    key: 'opencode-go',
+    no: '14',
+    image: '14-opencode.webp',
+    flag: { en: '0.6.1–0.6.9', ru: '0.6.1–0.6.9' },
+    title: { en: 'OpenCode Go & Cleanup', ru: 'OpenCode Go и очистка текста' },
+    tagline: {
+      en: 'Hex-compatible OpenCode V2 loopback cleanup powered by muse-ember-1.1, agent mode and per-app profiles.',
+      ru: 'Совместимая с Hex очистка диктовки через OpenCode V2 (muse-ember-1.1), режим агента и профили приложений.',
+    },
+    desc: {
+      en: 'Route rough spoken thoughts through your already running OpenCode V2 server — fails open to the raw transcript if OpenCode is stopped.',
+      ru: 'Пропускайте черновики диктовки через уже запущенный OpenCode V2 — при остановке OpenCode безопасно вставляется исходный текст.',
+    },
+    items: {
+      en: [
+        { t: 'Uses opencode-go/muse-ember-1.1 over the shared OpenCode V2 contract (service.json + /api/experimental/generate/text).', tag: '0.6.1' },
+        { t: 'Four workflow upgrades: opencode_min_words fast path, voice rewrite trigger, cleanup vs agent_prompt mode, and 16 KB style file.', tag: '0.6.4' },
+        { t: 'Per-app OpenCode profiles: all five opencode_* keys preserved and validated per application rule.', tag: '0.6.9' },
+        { t: 'Strict fail-open design: never launches OpenCode, never blocks dictation if unreachable or timed out.', tag: '0.6.0' },
+      ],
+      ru: [
+        { t: 'Использует opencode-go/muse-ember-1.1 по общему контракту OpenCode V2 (service.json + /api/experimental/generate/text).', tag: '0.6.1' },
+        { t: '4 улучшения: быстрый путь opencode_min_words, голосовой триггер перезаписи, режимы cleanup / agent_prompt и файл стиля до 16 КБ.', tag: '0.6.4' },
+        { t: 'Профили OpenCode для приложений: все пять ключей opencode_* сохраняются и проверяются на уровне правил.', tag: '0.6.9' },
+        { t: 'Строгий fail-open: никогда не запускает OpenCode сам и не задерживает диктовку при ошибке или таймауте.', tag: '0.6.0' },
+      ],
+    },
+    docs: { en: '/settings-reference/', ru: '/ru/settings-reference/' },
+  },
+  {
+    key: 'search-mcp',
+    no: '15',
+    image: '15-search-mcp.webp',
+    flag: { en: '0.6.7–0.6.9', ru: '0.6.7–0.6.9' },
+    title: { en: 'Search, CLI & 8 MCP Tools', ru: 'Поиск, CLI и 8 MCP-инструментов' },
+    tagline: {
+      en: 'Standalone Meetings CLI, RU/EN root stemming, two pinned HTTP API channels and 8 stdio MCP tools.',
+      ru: 'Автономный CLI встреч, RU/EN-стемминг, два закреплённых HTTP API канала и 8 stdio MCP-инструментов.',
+    },
+    desc: {
+      en: 'Give editors, scripts and AI agents fast, local, read-only access to your meetings and pinned speech engines.',
+      ru: 'Дайте редакторам, скриптам и ИИ-агентам быстрый локальный доступ к архиву встреч и закреплённым движкам речи.',
+    },
+    items: {
+      en: [
+        { t: 'Full-text offline search (app/meeting_search.py) with quoted phrases, fuzzy match and 3-letter root stemming (e.g. run/runs).', tag: '0.6.9' },
+        { t: 'Standalone meetings_cli.py: list, show, chapters, search, export (md/srt/vtt) with --json, date bounds and exit codes 0/2/3.', tag: '0.6.7' },
+        { t: '8 MCP tools total: 3 transcription/capability tools + 5 offline read-only Meetings tools.', tag: '0.6.7' },
+        { t: 'Two pinned OpenAI-compatible HTTP API channels: /whisper/v1 and /gigaam/v1 with true pinned routing and concurrency locks.', tag: '0.6.9' },
+      ],
+      ru: [
+        { t: 'Офлайн-поиск по полному тексту (app/meeting_search.py): фразы в кавычках, нечёткий поиск и 3-буквенные корни («дом», «код»).', tag: '0.6.9' },
+        { t: 'Автономный meetings_cli.py: list, show, chapters, search, export (md/srt/vtt) с --json, датами и кодами 0/2/3.', tag: '0.6.7' },
+        { t: 'Всего 8 MCP-инструментов: 3 для транскрибации и возможностей + 5 офлайн read-only инструментов встреч.', tag: '0.6.7' },
+        { t: 'Два закреплённых OpenAI-совместимых канала HTTP API: /whisper/v1 и /gigaam/v1 с честной маршрутизацией и локами.', tag: '0.6.9' },
+      ],
+    },
+    docs: { en: '/cli/', ru: '/ru/cli/' },
+  },
+  {
+    key: 'hex-audit',
+    no: '16',
+    image: '16-compare-hex.webp',
+    flag: { en: 'v0.6.9', ru: 'v0.6.9' },
+    title: { en: 'Vs Hex & 69-Fix Security Audit', ru: 'Vs Hex и аудит (69 исправлений)' },
+    tagline: {
+      en: 'Honest comparison with anomalyco/hex, SHA256SUMS-verified updater, 64-bit Win32 ABI and Windows CI.',
+      ru: 'Честное сравнение с anomalyco/hex, обновлятор с SHA256SUMS, 64-битный Win32 ABI и Windows CI.',
+    },
+    desc: {
+      en: 'Built openly in the same ecosystem as Hex via OpenCode V2 — hardened end-to-end by a 69-finding code audit in v0.6.9.',
+      ru: 'Развиваемся открыто рядом с Hex в общей экосистеме OpenCode V2 — в v0.6.9 закрыты 69 находок глубокого аудита.',
+    },
+    items: {
+      en: [
+        { t: 'Verified updater: downloads and SHA-256 checks the release install.ps1 against SHA256SUMS and blocks non-HTTPS redirects.', tag: '0.6.9' },
+        { t: 'Named pipe fails closed on SDDL errors with PIPE_REJECT_REMOTE_CLIENTS; copied API tokens skip Windows Clipboard History.', tag: '0.6.9' },
+        { t: 'Hardened uninstall.cmd (env-var paths, --yes skips pause), HoldHotkey non-Latin fix, Ctrl+K interception and 64-bit winfx.py.', tag: '0.6.9' },
+        { t: 'Release CI runs windows-test, libportaudio2, check_version.py, ruff_gate.py and mypy before publishing.', tag: '0.6.9' },
+      ],
+      ru: [
+        { t: 'Проверенный обновлятор: скачивает и сверяет релизный install.ps1 по SHA256SUMS и блокирует не-HTTPS редиректы.', tag: '0.6.9' },
+        { t: 'Именованный канал закрывается при сбое SDDL с PIPE_REJECT_REMOTE_CLIENTS; токены не попадают в историю буфера Windows.', tag: '0.6.9' },
+        { t: 'Усиленный uninstall.cmd (env-пути, --yes без pause), HoldHotkey на русской раскладке, Ctrl+K и 64-битный winfx.py.', tag: '0.6.9' },
+        { t: 'Release CI гоняет windows-test, libportaudio2, check_version.py, ruff_gate.py и mypy перед публикацией.', tag: '0.6.9' },
+      ],
+    },
+    docs: { en: '/comparison/', ru: '/ru/comparison/' },
   },
 ];
