@@ -39,6 +39,21 @@ The weights are downloaded with a progress window and a working Cancel, into `mo
 
 The README benchmark — a 12.5-second phrase, CUDA float16, best of three — is 1.53 s for `large-v3` and 0.64 s for `large-v3-turbo`, about 2.4 times faster. Those are the only published timings; do not expect the same numbers on other hardware.
 
+## External ASR (VoiceStudio)
+
+If you already run a local OpenAI-compatible HTTP ASR server — such as **VoiceStudio** on `http://127.0.0.1:3900` — you can point VibeForma's Whisper slot at it instead of keeping local `faster-whisper` weights on disk and in VRAM. GigaAM stays local.
+
+Configure it in **Settings → Connection** → **External ASR (VoiceStudio)**:
+
+- **Server URL** (`external_asr_url`) — base URL of the HTTP service; leave empty to use built-in Whisper.
+- **Bearer token (optional)** (`external_asr_token`) — sent as `Authorization: Bearer <token>` and never written to logs or error messages.
+- **Model alias (empty = whisper-1)** (`external_asr_model`) — defaults to `whisper-1` so VoiceStudio routes requests to its active engine instead of returning `400 model_not_active`.
+- **Use VoiceStudio (127.0.0.1:3900)** — fills the default VoiceStudio loopback preset.
+- **Check connection** — probes `GET /engines` (VoiceStudio, reporting its active engine and model) and falls back to `GET /health` and `GET /v1/models` for generic OpenAI-compatible servers.
+- **Remove local Whisper duplicate…** — probes the external server first and refuses to delete anything if it is unreachable. When connected, it lists local Whisper folders inside `models\` with their total size in MB and asks for confirmation before deleting. GigaAM and `config.json` are never touched.
+
+Transcription uses `POST /v1/audio/transcriptions` (`multipart/form-data`) over HTTP only; no VoiceStudio code or weights are bundled. You can also set the URL during installation with `--external-asr-url` (see [Installation](/installation/)). To switch back to local Whisper, clear **Server URL**.
+
 ## How to choose
 
 - **For dictation in most languages, choose Whisper.** It is the primary engine and the default; `large-v3-turbo` is the model to start with.

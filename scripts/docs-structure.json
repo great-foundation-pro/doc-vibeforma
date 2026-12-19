@@ -641,6 +641,32 @@
             "card-193",
             "project/cards/card-193/spec.md"
           ]
+        },
+        {
+          "id": "dsh-plugin",
+          "group": "integrations",
+          "path": "/dsh-plugin",
+          "title_en": "DeepSeek Harness plugin",
+          "title_ru": "Плагин для DeepSeek Harness",
+          "type": "how-to",
+          "status": "published",
+          "publish": true,
+          "audience": [
+            "daily-user",
+            "developer"
+          ],
+          "purpose_ru": "Подключить VibeForma к DeepSeek Harness и установить приложение мастером плагина.",
+          "content_ru": [
+            "Что даёт плагин: микрофон в чате, инструменты агента, одно подключение.",
+            "Подключение к установленной VibeForma и поиск адреса.",
+            "Мастер установки VibeForma с нуля, отмена и отказ.",
+            "Пределы и ссылки."
+          ],
+          "sources": [
+            "card-482",
+            "src/content/docs/dsh-plugin.md",
+            "project/extensions/dsh/vibeforma/package.json"
+          ]
         }
       ]
     },

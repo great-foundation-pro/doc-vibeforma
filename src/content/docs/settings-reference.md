@@ -84,6 +84,33 @@ Statistics have no settings. They count dictations, words, characters and second
 | Start in privacy mode | `hud_privacy` | `false` | `true` / `false` | Hides streaming and the last text from the start. |
 | Show panel | `hud` | on | `true` / `false` | Whether the panel is shown. |
 
+## Connection
+
+The **Connection** tab groups the local HTTP API, MCP block, optional external ASR server, and optional OpenCode V2 post-ASR rewrite. See [Local API](/local-api/) for the `/v1`, `/whisper/v1` and `/gigaam/v1` endpoints.
+
+### External ASR (VoiceStudio)
+
+| Setting | Key | Default | Values | Effect |
+|---|---|---|---|---|
+| Server URL | `external_asr_url` | empty | `http://` or `https://` URL | Replaces local `faster-whisper` weights with an OpenAI-compatible HTTP ASR server (preset: `http://127.0.0.1:3900` for VoiceStudio). GigaAM stays local. Empty uses built-in Whisper. |
+| Bearer token | `external_asr_token` | empty | secret string | Optional `Authorization: Bearer <token>` header; never logged or shown in errors. |
+| Model alias | `external_asr_model` | empty | model id / alias | Sent as `model` in `POST /v1/audio/transcriptions`; empty sends `whisper-1` so VoiceStudio routes to its active engine. |
+| File timeout | `external_asr_timeout_s` | `60` | 5–600 seconds | Request deadline for file transcription (`config.json`). |
+| Dictation timeout | `external_asr_dictation_timeout_s` | `20` | 3–120 seconds | Request deadline for live dictation (`config.json`). |
+
+### OpenCode V2 rewrite
+
+| Setting | Key | Default | Values | Effect |
+|---|---|---|---|---|
+| Enable rewrite | `opencode_enabled` | `false` | `true` / `false` | Optional post-dictation cleanup via an already running loopback OpenCode V2 service (Hex-compatible). Never launches OpenCode; fails open to the original text on error, timeout or cancel. |
+| Model ID | `opencode_model` | empty | catalog model `id` | Empty uses the server default from `GET /api/model/default`. |
+| Timeout | `opencode_timeout_s` | `8` | 1–30 seconds | Total deadline for discovery and generation. |
+| Send vocabulary | `opencode_send_vocabulary` | `true` | `true` / `false` | Includes dictionary targets and `hotwords` (up to 64 unique terms) as preferred spellings in the prompt. |
+| Custom instruction | `opencode_prompt` | empty | text | Replaces the built-in cleanup instruction when non-empty. |
+| State directory | `opencode_state_dir` | empty | folder path | Where `service.json` and `service-*.json` are read (`config.json`). Empty uses `$XDG_STATE_HOME/opencode` or `~/.local/state/opencode`. |
+
+Discovery accepts loopback `http://` registrations only, verifies `GET /api/info` with HTTP Basic auth (user `opencode`) and checks `pid` (and `version` when present); passwords and `Authorization` headers are never logged. Generation calls `POST /api/experimental/generate/text`, falls back to `/api/experimental/generate` and `/api/generate` only on an untagged HTTP 404 within the same deadline, and retries once on transient `Model not found` / `Model unavailable` errors. The **Check OpenCode** button verifies the running service and prints its version and default model ID.
+
 ## System
 
 | Setting | Key | Default | Values | Effect |

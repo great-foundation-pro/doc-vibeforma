@@ -29,7 +29,7 @@ Only released builds are installed. If there is no release archive, the bootstra
 | `-DryRun` | flag | Runs checks and prints the plan without changing anything. |
 | `-NoRun` | flag | Installs without starting the service. |
 
-The installer itself (`install.py`) also takes `--models` — at most one model id per engine, comma-separated (`large-v3-turbo,v4_rnnt`) — and `--input-device`, a device name or its fragment; either one closes the window.
+The installer itself (`install.py`) also takes `--models` — at most one model id per engine, comma-separated (`large-v3-turbo,v4_rnnt`) — `--input-device`, a device name or its fragment, and `--external-asr-url`, an OpenAI-compatible ASR server URL (for example `http://127.0.0.1:3900` for VoiceStudio) that writes `external_asr_url` to `config.json` and skips downloading local Whisper weights; any of them closes the window.
 
 To pass parameters, save the script first:
 

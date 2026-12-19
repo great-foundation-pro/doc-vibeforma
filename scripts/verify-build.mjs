@@ -5,7 +5,7 @@
  *   node scripts/verify-build.mjs --all   build, then verify (the canonical command)
  *   node scripts/verify-build.mjs         verify the existing dist/ only
  *
- * Contract: 31 documentation pages in English at the root and the same 31
+ * Contract: 35 documentation pages in English at the root and the same 35
  * slugs in Russian under /ru/. Every page keeps the language switch on the
  * same section, the landing pages link to the new documentation, the old
  * /usage URL redirects, and llms.txt indexes both locales.
@@ -31,7 +31,7 @@ const SLUGS = [
   'introduction', 'comparison', 'quickstart', 'installation', 'requirements',
   'dictation', 'hotkeys', 'settings', 'models', 'interface', 'updates',
   'dictionary', 'snippets', 'history', 'statistics', 'file-transcription',
-  'formamind', 'agents',
+  'formamind', 'agents', 'dsh-plugin',
   'settings-reference', 'files-and-paths', 'cli', 'local-api', 'formats', 'glossary',
   'troubleshooting', 'faq', 'diagnostics', 'known-issues',
   'privacy', 'security',

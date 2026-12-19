@@ -171,9 +171,10 @@ Turn it on under the history table in **Settings → History**. Turning it off d
 | Code | Cause | Next step |
 |---|---|---|
 | `401` | The token is missing or wrong | Read `http_token` from `config.json` and send it in `X-VibeForma-Token`. |
-| `409` | The service is recording or processing, or the active engine is unavailable | Retry when the state is idle, or switch the engine. |
-| `410` | The client calls `/whisper/v1` or `/gigaam/v1` | Call `/v1` instead. |
-| `400 model_not_selectable` / `400 engine_not_selectable` | The request names a model or an engine | Remove the field: both are settings. |
+| `409` | The service is recording or processing, or the engine of the entry you call is unavailable | Retry when the state is idle, or use `/v1`, which follows the setting. |
+| `400 model_not_selectable` | The request names a model, or a model sits in the engine slot of a pinned path (`/whisper/<model>/v1`) | Remove it: the model is a setting; call `/whisper/v1` or `/gigaam/v1` to pin the engine. |
+| `400 engine_not_selectable` | The request names an engine | Remove the field: the address pins the engine. |
+| `503 engine_loading` | The engine of the entry is still loading | Retry after it is ready; dictation and `/v1` are not held meanwhile. |
 | `415` | The content type is not `audio/wav` | Set `Content-Type: audio/wav`. |
 | `429` | More than one request per second | Wait at least a second. |
 

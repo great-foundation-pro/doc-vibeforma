@@ -1,16 +1,16 @@
 ---
 title: Settings
-description: The nine sections of the VibeForma settings window, how changes are applied, and what Reset keeps.
+description: The ten sections of the VibeForma settings window, how changes are applied, and what Reset keeps.
 ---
 
-The settings window has a sidebar with nine sections. Each section has a heading and a one-line description; switches are used for on/off options, and the Save/Cancel footer stays pinned to the bottom.
+The settings window has a sidebar with ten sections. Each section has a heading and a one-line description; switches are used for on/off options, and the Save/Cancel footer stays pinned to the bottom.
 
 Open it from the tray menu or from the panel. Changes apply to the running service without a restart.
 
 ![The Recording tab of the settings window.](../../assets/docs/app/settings-record-en.png)
 
 *Settings → Recording: pauses, streaming, the phrase limit and sound.*
-## The nine sections
+## The ten sections
 
 ### 1. Recording
 
@@ -72,9 +72,13 @@ Counters of dictations, words, characters and seconds per day, totals and the la
 
 The panel's transparency (`hud_alpha`), automatic growth (`hud_autogrow`), whether privacy mode starts enabled (`hud_privacy`), and showing or hiding the panel. Details: [Panel, tray and autostart](/interface/).
 
-### 9. System
+### 9. Connection
 
-Autostart, update checks and their interval, the manual **Check now** action, the local HTTP API switch and port, the logs folder, diagnostics, and the application version. The microphone row is no longer built here — since 0.5.14 it sits on the Recording tab.
+The local HTTP API switch and port, the common `/v1` and pinned `/whisper/v1` and `/gigaam/v1` addresses, the MCP launcher and copy buttons, **External ASR (VoiceStudio)** (`external_asr_url`, token, model alias, connection check and safe local Whisper duplicate removal), and **OpenCode V2 rewrite** (`opencode_enabled`, model ID, timeout, vocabulary toggle, custom prompt and connection check). Details: [Local API](/local-api/), [Models and languages](/models/) and [Settings reference](/settings-reference/).
+
+### 10. System
+
+Autostart, update checks and their interval, the manual **Check now** action, the logs folder, diagnostics, and the application version. The microphone row sits on the Recording tab, and the local API block moved to Connection.
 
 ## Options that live in config.json only
 

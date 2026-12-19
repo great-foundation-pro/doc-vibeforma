@@ -286,6 +286,11 @@ export default defineConfig({
               translations: { ru: 'ИИ-агенты и интеграции' },
               link: '/agents',
             },
+            {
+              label: 'DeepSeek Harness plugin',
+              translations: { ru: 'Плагин для DeepSeek Harness' },
+              link: '/dsh-plugin',
+            },
           ],
         },
         {

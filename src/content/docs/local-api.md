@@ -1,21 +1,22 @@
 ---
 title: Local API
-description: The optional loopback HTTP API — enabling it, the token, /health, /capabilities, file transcription, the job API, limits and status codes.
+description: The optional loopback HTTP API — enabling it on the Connection tab, the token, one listener with three entries (/v1, /whisper/v1, /gigaam/v1), /health, /capabilities, file transcription, the job API, limits and status codes.
 ---
 
 VibeForma can expose a small HTTP API for local tools. It is **off by default**. When enabled, it listens only on `127.0.0.1` and requires a token.
 
 This is the technical bridge for editors, scripts and agents — the surface FormaMind can use without a cloud account. An MCP-capable client can skip the raw HTTP: the bundled MCP server (`mcp.cmd`) wraps this API — see [AI agents and integrations](/agents/).
 
-![The System tab with the local API switch for external forms.](../../assets/docs/app/settings-system-en.png)
+One listener publishes three entries: `/v1` answers with the dictation engine from settings, `/whisper/v1` always with Whisper and `/gigaam/v1` always with GigaAM; the model is a setting on all three.
 
-*Settings → System: the local API switch.*
 ## Enable the API
 
-1. Open **Settings → System**.
+1. Open **Settings → Connection** (the block moved there from System).
 2. Turn on the local API.
 3. VibeForma creates and saves the API token automatically on the first enable.
 4. The listener starts on the live service without a restart.
+
+![The API block: the token, the port, the switch and the copy buttons. The screenshot was taken before the block moved to the Connection tab.](../../assets/docs/app/settings-system-en.png)
 
 If the token is missing, the server does not start. The failure is fail-closed: no token, no listener.
 
@@ -43,8 +44,8 @@ Tools should read `location.json` instead of assuming 8787:
   "active_engine": "whisper",
   "active_model": "large-v3-turbo",
   "engines": [
-    {"id": "whisper", "label": "Whisper", "default_model": "large-v3-turbo"},
-    {"id": "gigaam", "label": "GigaAM (RU/EN)", "default_model": "v4_rnnt"}
+    {"id": "whisper", "label": "Whisper", "default_model": "large-v3-turbo", "path": "/whisper/v1", "base_url": "http://127.0.0.1:8787/whisper/v1"},
+    {"id": "gigaam", "label": "GigaAM (RU/EN)", "default_model": "v4_rnnt", "path": "/gigaam/v1", "base_url": "http://127.0.0.1:8787/gigaam/v1"}
   ],
   "file_mode": true,
   "pipe": "\\\\.\\pipe\\VibeForma-you",
@@ -98,7 +99,7 @@ Reports the service state:
 
 ### `GET /capabilities`
 
-Repeats the discovery facts for a harness that found no `location.json`: `file_mode`, `word_timestamps`, `formats`, `models`, `languages`, `max_file_mb`, `max_file_s`, `max_sync_s`, `pipe`, `launcher`, `python`, `entry`, the declared `prompt` and `clip_timestamps`, and the queue counters — plus the one `base_url` with `active_engine`, `active_model` and `engines[]`. Each engine entry carries `id`, `label`, `model`, `models`, `default_model`, `languages`, `formats` and `word_timestamps`; `models[]` states what is on disk, it is not a choice. The engine and the model are a default setting, never a request field. It answers `503` while no engine has loaded.
+Repeats the discovery facts for a harness that found no `location.json`: `file_mode`, `word_timestamps`, `formats`, `models`, `languages`, `max_file_mb`, `max_file_s`, `max_sync_s`, `pipe`, `launcher`, `python`, `entry`, the declared `prompt` and `clip_timestamps`, and the queue counters — plus the common `base_url` with `active_engine`, `active_model` and `engines[]`. Each engine entry carries `id`, `label`, `model`, `models`, `default_model`, `path` (`/whisper/v1` or `/gigaam/v1`), `base_url` (the port and that path), `languages`, `formats` and `word_timestamps`; `models[]` states what is on disk, it is not a choice. The engine and the model are a default setting, never a request field. It answers `503` while no engine has loaded.
 
 ### `POST /transcribe`
 
@@ -114,7 +115,7 @@ Transcribes one short WAV recording.
 | Rate | At most one request per second |
 | Service state | Only while the service is free; a dictation has priority |
 
-On success the response carries the recognized text as JSON, from the active engine and its model. A temporary WAV named `_http_in_*.wav` is created in the logs folder and deleted on any outcome. `?engine=` and `?model=` are refused by name.
+On success the response carries the recognized text as JSON, from the active engine and its model. A temporary WAV named `_http_in_*.wav` is created in the logs folder and deleted on any outcome. `?engine=` and `?model=` are refused by name. This route stays on the common `/v1` entry only; `/whisper/v1` and `/gigaam/v1` serve the file endpoint and the job API, not `/transcribe`.
 
 ### `POST /v1/audio/transcriptions`
 
@@ -132,7 +133,7 @@ The OpenAI-compatible file endpoint. It takes multipart form data:
 | `word_timestamps` | Word timings; `timestamp_granularities[]=word` is accepted as the OpenAI spelling |
 | `clip_timestamps` | Ranges to transcribe, for example `12.5,30` |
 
-The endpoint always answers with the config's engine and that engine's checkpoint, and never starts a download. The retired per-engine channels `/whisper/v1` and `/gigaam/v1` answer `410 api_retired` naming `/v1`. Whisper accepts all five formats; GigaAM accepts `json` and `text`, ignores `prompt` and `temperature`, and refuses `srt`, `vtt`, `verbose_json`, `word_timestamps` and `clip_timestamps` with `400 engine_option_unsupported`. An unavailable active engine gets `409 engine_unavailable` with `engine` and `reason`, never a silent switch to Whisper.
+The endpoint always answers with the engine its address names and that engine's checkpoint, and never starts a download. On `/v1` that is the config's engine; the same route under `/whisper/v1` or `/gigaam/v1` pins the engine while the checkpoint still comes from settings, and a model in the path (`/whisper/<model>/v1`, `/gigaam/<model>/v1`) answers `400 model_not_selectable`. A pinned engine that is missing or not ready answers a named `409 engine_unavailable` or `503 engine_loading` with `engine` (and `reason`), never the other engine in its place; a loading pinned engine does not hold dictation, and `/v1` keeps serving while it loads. Whisper accepts all five formats; GigaAM accepts `json` and `text`, ignores `prompt` and `temperature`, and refuses `srt`, `vtt`, `verbose_json`, `word_timestamps` and `clip_timestamps` with `400 engine_option_unsupported`. An unavailable active engine on `/v1` gets `409 engine_unavailable` with `engine` and `reason`, never a silent switch to Whisper.
 
 The synchronous answer stops at `file_max_sync_s` (900 seconds by default). A longer file returns `413` with `"job_endpoint": "/jobs"`. The response is the transcript itself; the endpoint does not write files. `verbose_json` carries the engine readings: `avg_logprob`, `no_speech_prob`, `compression_ratio` and `temperature` on each segment, and a top-level `words[]` with `probability`.
 
@@ -147,7 +148,7 @@ For long files, uploads or paths on disk:
 | `GET /jobs/<id>/result?format=txt` | The finished transcript as `txt`, `json`, `srt` or `vtt` |
 | `DELETE /jobs/<id>` | Cancels the job |
 
-A job runs on the active engine and its model, never on a request field. A job pauses while a dictation runs and resumes when the service is idle. `GET /jobs/<id>/result` answers `409` until the job is done. A bad clip range or a prompt longer than 1024 characters returns `400`. On GigaAM the queue cuts a file into 30-second windows, honours word timestamps and clip ranges, and cuts SRT/VTT cues by sentences; a job that asked for a prompt reports `prompt_unavailable` in `warnings[]` and runs without it.
+A job runs on the engine of the entry it was posted to: `/jobs` on `/v1` follows the active engine, `/whisper/v1/jobs` queues on Whisper and `/gigaam/v1/jobs` on GigaAM whatever the setting says, and never on a request field. A job pauses while a dictation runs and resumes when the service is idle. `GET /jobs/<id>/result` answers `409` until the job is done. A bad clip range or a prompt longer than 1024 characters returns `400`. On GigaAM the queue cuts a file into 30-second windows, honours word timestamps and clip ranges, and cuts SRT/VTT cues by sentences; a job that asked for a prompt reports `prompt_unavailable` in `warnings[]` and runs without it.
 
 ## Status codes
 
@@ -159,14 +160,14 @@ A job runs on the active engine and its model, never on a request field. A job p
 | `401` | The token is missing or wrong |
 | `403` | The path is outside the allowed file roots |
 | `404` | Unknown path or job |
-| `409` | The service is busy, a dictation is running, the job is not done, or the active engine is unavailable (`engine_unavailable`) |
-| `410` | The retired per-engine channel; the answer names `/v1` (`api_retired`) |
+| `409` | The service is busy, a dictation is running, the job is not done, or the engine of the entry is unavailable (`engine_unavailable`) |
+| `410` | A model in a pinned path's engine slot, answered as `model_not_selectable` with `400`; the code is kept for older clients |
 | `411` | `Content-Length` is missing |
 | `413` | The body or the file is too large; for the file endpoint, use `/jobs` |
 | `415` | `Content-Type` is not supported |
 | `429` | More than one request per second on `/transcribe` |
 | `500` | The recognition or writing step failed |
-| `503` | The model is still loading |
+| `503` | The model, or the engine the entry pins, is still loading (`engine_loading`) |
 
 A rejected request is read up to 1 MB and then answered, so the client receives the status code instead of a connection reset.
 
@@ -205,7 +206,7 @@ curl -s -X POST http://127.0.0.1:8787/v1/audio/transcriptions \
 - It does not expose settings, history or the dictionary.
 - It does not use TLS, because the traffic never leaves the loopback interface.
 - It does not process files in parallel: the queue runs one file at a time, and dictation has priority.
-- It does not let a request choose an engine or a model: both are settings, and a request that names either is refused by name.
+- It does not let a request choose an engine or a model: the address pins the engine, the model is a setting, and a request that names either is refused by name.
 
 ## Security notes
 
@@ -225,11 +226,11 @@ More on [Security](/security/).
 | `401` | The token in the request does not match `config.json` |
 | `403` | The path is on a network share or outside `file_roots` |
 | `404` | The path or job id is wrong |
-| `409` | The service is recording or processing, the active engine is unavailable, or the job is not done; retry when idle |
-| `410` | The client still calls `/whisper/v1` or `/gigaam/v1`; call `/v1` instead |
+| `409` | The service is recording or processing, the engine of the entry is unavailable, or the job is not done; retry when idle |
+| `410` | Kept for older clients only: a model in the engine slot of a pinned path answers `400 model_not_selectable` |
 | `413` | The file is over `file_max_sync_s`; post it to `/jobs` |
 | `429` | Wait at least one second between `/transcribe` requests |
-| `503` | The model is still loading; retry after it is ready |
+| `503` | The model, or the engine the entry pins, is still loading; retry after it is ready |
 
 ## Where to go next
 

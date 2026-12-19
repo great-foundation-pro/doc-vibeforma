@@ -44,8 +44,8 @@ The service publishes `%LOCALAPPDATA%\VibeForma\location.json` so a harness neve
   "active_engine": "whisper",
   "active_model": "large-v3-turbo",
   "engines": [
-    {"id": "whisper", "label": "Whisper", "default_model": "large-v3-turbo"},
-    {"id": "gigaam", "label": "GigaAM (RU/EN)", "default_model": "v4_rnnt"}
+    {"id": "whisper", "label": "Whisper", "default_model": "large-v3-turbo", "path": "/whisper/v1", "base_url": "http://127.0.0.1:8787/whisper/v1"},
+    {"id": "gigaam", "label": "GigaAM (RU/EN)", "default_model": "v4_rnnt", "path": "/gigaam/v1", "base_url": "http://127.0.0.1:8787/gigaam/v1"}
   ]
 }
 ```
@@ -62,9 +62,9 @@ The service publishes `%LOCALAPPDATA%\VibeForma\location.json` so a harness neve
 | `max_file_mb`, `max_file_s`, `max_sync_s` | The limits in force |
 | `pipe` | Present only when the pipe is listening |
 | `port`, `api` | Present when the HTTP API is on; `api` is `on`, `off` or `error` |
-| `base_url` | One entry point, `http://127.0.0.1:<port>/v1`, present with `api: "on"` |
+| `base_url` | The common entry point, `http://127.0.0.1:<port>/v1`, present with `api: "on"` |
 | `active_engine`, `active_model` | The engine and model every request works with — a reference, never a choice |
-| `engines[]` | The engines that can answer now: `id`, `label`, `model`, `models[]`, `default_model`, `languages`, `formats`, `word_timestamps`, `prompt`, `temperature`, `clip_timestamps`, `jobs`. `models[]` states what is installed, not what can be picked per request |
+| `engines[]` | The engines that can answer now: `id`, `label`, `model`, `models[]`, `default_model`, `path`, `base_url`, `languages`, `formats`, `word_timestamps`, `prompt`, `temperature`, `clip_timestamps`, `jobs`. `path` is the engine's own entry (`/whisper/v1`, `/gigaam/v1`); `models[]` states what is installed, not what can be picked per request |
 
 The example shortens the `engines[]` entries; a harness reads them as a reference of the current configuration. A request never picks an engine or a model: both come from `config.json`, and a request that names either is refused by name.
 
@@ -111,7 +111,7 @@ With the local API on, `POST /v1/audio/transcriptions` accepts multipart form da
 | `word_timestamps` | Ask for word timings; `timestamp_granularities[]=word` is accepted as the OpenAI spelling |
 | `clip_timestamps` | Transcribe only the named ranges, for example `12.5,30` |
 
-Authentication is `Authorization: Bearer <token>` or `X-VibeForma-Token: <token>`. The endpoint answers with the engine and model from `config.json`, never starts a download, and names an unavailable active engine with `409 engine_unavailable` instead of switching to Whisper. The retired per-engine channels `/whisper/v1` and `/gigaam/v1` answer `410 api_retired` pointing at `/v1`.
+Authentication is `Authorization: Bearer <token>` or `X-VibeForma-Token: <token>`. One listener publishes three entries: `/v1` answers with the dictation engine from settings, `/whisper/v1` always with Whisper and `/gigaam/v1` always with GigaAM; the model is a setting on all three, so a model in the path (`/whisper/<model>/v1`, `/gigaam/<model>/v1`) answers `400 model_not_selectable`. An entry never starts a download and never switches engines: an unavailable engine on `/v1`, or a missing or not ready pinned engine, answers a named `409 engine_unavailable` or `503 engine_loading` with `engine` and `reason`. A loading pinned engine does not hold dictation, and `/v1` keeps serving while it loads. The pinned entries serve this file endpoint and the job API, not `/transcribe`.
 
 Whisper accepts all five response formats; GigaAM accepts `json` and `text`, ignores `prompt` and `temperature`, and refuses `srt`, `vtt`, `verbose_json`, `word_timestamps` and `clip_timestamps` with `400 engine_option_unsupported`.
 
@@ -130,7 +130,7 @@ The endpoint answers synchronously while the file is at or below `file_max_sync_
 | `GET /capabilities` | Formats, models, limits, pipe, launcher, `base_url`, `active_engine`, `active_model`, `engines[]`, and the declared `prompt` and `clip_timestamps` |
 | `GET /health` | Live state plus `file_mode`, `jobs_running` and `jobs_queued` |
 
-A job runs on the active engine and its model. On GigaAM a file is cut into 30-second windows, word timestamps and clip ranges are honoured, and a job that asks for a prompt names `prompt_unavailable` in `warnings[]` and runs without it. A job pauses when a dictation starts and resumes when the service is idle. The HTTP surface answers `409` while a dictation is in progress, so a caller should retry rather than compete with the microphone. A bad range or a prompt longer than 1024 characters is refused with `400`. Details and status codes are on [Local API](/local-api/).
+A job runs on the engine of the entry it was posted to: `/jobs` on `/v1` follows the active engine, `/whisper/v1/jobs` queues on Whisper and `/gigaam/v1/jobs` on GigaAM whatever the setting says. On GigaAM a file is cut into 30-second windows, word timestamps and clip ranges are honoured, and a job that asks for a prompt names `prompt_unavailable` in `warnings[]` and runs without it. A job pauses when a dictation starts and resumes when the service is idle. The HTTP surface answers `409` while a dictation is in progress, so a caller should retry rather than compete with the microphone. A bad range or a prompt longer than 1024 characters is refused with `400`. Details and status codes are on [Local API](/local-api/).
 
 ## The MCP server
 
@@ -154,7 +154,7 @@ The server reads `location.json` for the actual port and `config.json` for the t
 | `vibeforma_transcribe_file` | Queues a file through `/jobs` and returns the text when the job finishes; accepts `prompt`, `word_timestamps` and `clip_timestamps` |
 | `vibeforma_job_status` | The state, progress and applied contract of a queued job |
 
-The local API must be on: without it the server answers with a named refusal. The service itself stays loopback-only — the MCP server adds no listener and never sends the token anywhere. Settings → **AI and automation** shows the endpoint, the launcher and a ready connection block with copy buttons.
+The local API must be on: without it the server answers with a named refusal. The service itself stays loopback-only — the MCP server adds no listener and never sends the token anywhere. Settings → **Connection** shows the endpoint, the launcher and a ready connection block with copy buttons.
 
 ## A minimal integration
 
@@ -190,3 +190,4 @@ if ($loc.file_mode -and $loc.pipe) {
 - [Local API](/local-api/) — endpoints, token and status codes.
 - [File transcription](/file-transcription/) — queue, batches and limits.
 - [VibeForma in FormaMind](/formamind/) — the product integration this surface serves.
+- [DeepSeek Harness plugin](/dsh-plugin/) — a ready-made integration: voice typing in the harness chat.
