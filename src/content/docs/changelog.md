@@ -7,6 +7,28 @@ This page summarizes the user-facing changes in VibeForma releases. Release note
 
 VibeForma recognizes speech with two engines: **Whisper** — the primary engine and the default — and **GigaAM**, a second engine that works on the CPU: `v4_rnnt` and `v4_ctc` for Russian and English, and Multilingual-v2 for 21 languages. GigaAM arrived in 0.5.13, and every release since keeps both.
 
+## 0.6.9 — 19 December 2026
+
+A deep-audit hardening pass (69 fixes across security, updater, installer, GigaAM batch decoding, VoiceStudio external ASR, HTTP API routing, Meetings WASAPI capture, UI/HUD, Win32 64-bit ABI, CI, and docs).
+
+### Security
+- **Verified release bootstrap & HTTPS-only redirects (`app/updater.py`, `app/vibeforma/update_ops.py`).** In-app updates download the release's `install.ps1` asset, verify its SHA-256 against `SHA256SUMS`, and run the verified local file via environment variable instead of executing unverified code from `main`. `_HttpsOnlyRedirectHandler` blocks non-HTTPS redirects in both `download_file()` and `latest_release()`.
+- **Named pipe, uninstaller & clipboard hardening (`app/vibeforma/pipe.py`, `app/uninstall.cmd`, `app/settings_window.py`, `app/dictlearn.py`).** Local pipe fails closed on SDDL errors, frees its security descriptor, and enables `PIPE_REJECT_REMOTE_CLIENTS`; `uninstall.cmd` passes paths via environment variables and skips `pause` on `--yes`/`-y`; copying sensitive API tokens excludes Windows Clipboard History; `dictlearn.py` no longer logs plaintext user words on write failure.
+
+### Fixed
+- **Pinned HTTP API routing & VoiceStudio lifecycle (`app/vibeforma/http_api.py`, `service.py`, `settings_ops.py`, `api_engines.py`, `doctor.py`).** `/gigaam/v1/audio/transcriptions` transcribes on the pinned engine; `external_asr_url` works at startup via `engine_catalog.create()`, invalidates the Whisper slot on reload/settings change, and handles `model=""` cleanly; `POST /transcribe` reads the body before `mkstemp`; `/v1/audio/transcriptions` acquires `call_slot` / `STATE_PROCESSING`; `Service.shutdown()` stops active meetings and closes the HTTP server; `http_token` rotation restarts the server; `job_payload` preserves GigaAM `word_timestamps`; `doctor` avoids false Whisper warnings for GigaAM-only / External-ASR setups.
+- **Per-app OpenCode profiles & context isolation (`app/config.py`, `app/vibeforma/service.py`).** `_clean_app_profile()` preserves and validates all five `opencode_*` keys; `_context_engine()` serializes `engine.cfg` swaps under a per-service `RLock`.
+- **Core audio, GigaAM, hotkeys & text (`app/asr_gigaam.py`, `asr.py`, `audio.py`, `hotkey.py`, `insert.py`, `textclean.py`, `dictlearn.py`, `external_asr.py`, `hallucination.py`).** Added `torch.inference_mode()` and `<320`-sample tail filtering in GigaAM batch decoding; cleared `Recorder._q` and closed the stream before `stop()` waits; fixed `HoldHotkey` on non-Latin layouts and `Ctrl+Alt+<letter>` via `vk`/`canonical`; cached Win32 `_USER32` signatures and used `VK_V` for `ctrl_v`; added `CREATE_NO_WINDOW` to `nvidia-smi`; warmed `wetext` inside `_NORMALIZER_LOCK`; hardened `dictlearn` locking and atomic temp names.
+- **Meetings capture, data integrity & search (`app/meeting_capture.py`, `meetings.py`, `meeting_notes.py`, `meeting_search.py`, `meetings_cli.py`).** Eliminated cross-thread WASAPI COM `__exit__()` teardown using per-generation stop events and state locking; added mono `(2, 1)` loopback fallback for HFP headsets and an empty-frame spin guard; hardened JSON/JSONL parsing; sorted dual-stream segments before export/notes/duration; fixed 3-letter root stemming in `meeting_search.py`; sanitized SRT/VTT cue exports.
+- **UI, HUDs, Win32 64-bit ABI & MCP (`app/annotate.py`, `hud.py`, `meeting_hud.py`, `meetings_ui.py`, `settings_window.py`, `tray.py`, `winfx.py`, `mcp_server.py`).** Added 64-bit `argtypes`/`restype` in `winfx.py`; measured the annotation toolbar after creating buttons and typed `GetMonitorInfoW`; guarded `service.pending_update["tag"]` in the tray; fixed `Ctrl+K` interception ahead of `Entry`/`Text` class bindings; capped minimum window size on high DPI; cached HUD/Meetings polling redraws; allowed explicit `word_timestamps: false` and rejected `NaN`/`inf` in MCP.
+- **Installer, locks & CI (`install.py`, `install_env.py`, `app/requirements*.txt`, `.github/workflows/release.yml`).** Preserved GigaAM-only / External-ASR configs during upgrades (`choice_from_config` in `install_env.py`); checked `service.lock` before modifying `.venv`; reconciled shared lockfile pins (`filelock`, `packaging`, `pyyaml`); hardened `release.yml` gates (`windows-test`, `libportaudio2`, `check_version.py`, `ruff_gate.py`, `mypy`).
+
+## 0.6.8 — 19 December 2026
+
+### Improved
+- **Background `wetext` prewarm (`app/textclean.py`, `app/vibeforma/service.py`).** Warms the configured `text_cleanup` normalizer in a single daemon thread once the service reaches `idle` (fail-open when `wetext` is absent, skipped when disabled). Measured first spoken number drops from `564 ms` to `6.8 ms` (~83× faster).
+- **Cached Win32 `ctypes` bindings (`app/insert.py`).** Reuses module-cached `user32`/`kernel32` function signatures across clipboard and window queries.
+
 ## 0.6.7 — 19 December 2026
 
 ### Added

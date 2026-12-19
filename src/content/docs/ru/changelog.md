@@ -7,6 +7,28 @@ description: Пользовательские изменения в каждом
 
 VibeForma распознаёт речь двумя движками: **Whisper** — основной движок и значение по умолчанию — и **GigaAM**, второй движок, который работает на CPU: `v4_rnnt` и `v4_ctc` для русского и английского и Multilingual-v2 на 21 языке. GigaAM появился в 0.5.13, и каждый релиз после него несёт оба движка. Для русского языка основной рекомендуемый движок — GigaAM: он лучше и качественнее распознаёт русскую речь.
 
+## 0.6.9 — 19 декабря 2026
+
+Пакет усиления надёжности и безопасности по итогам глубокого аудита (69 правок: безопасность и обновлятель, установщик, пакетный GigaAM, внешний ASR VoiceStudio, маршрутизация HTTP API, WASAPI-захват Встреч, UI/HUD, 64-битный Win32 ABI, CI и документация).
+
+### Безопасность
+- **Проверка релизного установщика и только HTTPS-редиректы (`app/updater.py`, `app/vibeforma/update_ops.py`).** Обновление внутри приложения скачивает релизный ассет `install.ps1`, сверяет его SHA-256 с `SHA256SUMS` и запускает проверенный локальный файл через переменную окружения вместо непроверенного кода из `main`. `_HttpsOnlyRedirectHandler` блокирует не-HTTPS редиректы в `download_file()` и `latest_release()`.
+- **Усиление именованного канала, деинсталлятора и буфера обмена (`app/vibeforma/pipe.py`, `app/uninstall.cmd`, `app/settings_window.py`, `app/dictlearn.py`).** Локальный канал безопасно отказывает при ошибках SDDL, освобождает дескриптор безопасности и включает `PIPE_REJECT_REMOTE_CLIENTS`; `uninstall.cmd` передаёт пути через переменные окружения и пропускает `pause` при `--yes`/`-y`; копирование API-токенов исключается из истории буфера Windows; `dictlearn.py` больше не пишет слова пользователя в лог при ошибке записи.
+
+### Исправлено
+- **Закреплённая маршрутизация HTTP API и жизненный цикл VoiceStudio (`app/vibeforma/http_api.py`, `service.py`, `settings_ops.py`, `api_engines.py`, `doctor.py`).** `/gigaam/v1/audio/transcriptions` распознаёт на закреплённом движке; `external_asr_url` работает при старте через `engine_catalog.create()`, сбрасывает слот Whisper при смене настроек/перезагрузке и корректно обрабатывает `model=""`; `POST /transcribe` читает тело до `mkstemp`; `/v1/audio/transcriptions` захватывает `call_slot` / `STATE_PROCESSING`; `Service.shutdown()` останавливает активные встречи и закрывает HTTP-сервер; ротация `http_token` перезапускает сервер; `job_payload` сохраняет `word_timestamps` GigaAM; `doctor` не выдаёт ложных предупреждений о Whisper для GigaAM-only / External-ASR.
+- **Per-app профили OpenCode и изоляция контекста (`app/config.py`, `app/vibeforma/service.py`).** `_clean_app_profile()` сохраняет и валидирует все пять ключей `opencode_*`; `_context_engine()` сериализует переключения `engine.cfg` через `RLock` сервиса.
+- **Ядро аудио, GigaAM, горячие клавиши и текст (`app/asr_gigaam.py`, `asr.py`, `audio.py`, `hotkey.py`, `insert.py`, `textclean.py`, `dictlearn.py`, `external_asr.py`, `hallucination.py`).** Добавлены `torch.inference_mode()` и фильтрация хвоста `<320` сэмплов в пакетном GigaAM; очистка `Recorder._q` и закрытие потока до ожидания в `stop()`; исправлена работа `HoldHotkey` на нелатинских раскладках и `Ctrl+Alt+<буква>` через `vk`/`canonical`; кэшированы сигнатуры Win32 `_USER32` и используется `VK_V` для `ctrl_v`; добавлен `CREATE_NO_WINDOW` для `nvidia-smi`; прогрев `wetext` перенесён под `_NORMALIZER_LOCK`; усилены блокировки и атомарные временные файлы в `dictlearn`.
+- **Захват Встреч, целостность данных и поиск (`app/meeting_capture.py`, `meetings.py`, `meeting_notes.py`, `meeting_search.py`, `meetings_cli.py`).** Устранён кросс-поточный вызов WASAPI COM `__exit__()` через события остановки на поколение и блокировку состояния; добавлен монофонический фолбэк `(2, 1)` для loopback (HFP-гарнитуры) и защита от спина на пустых кадрах; усилен разбор JSON/JSONL; сегменты двух потоков сортируются перед экспортом/заметками/длительностью; исправлен стемминг 3-буквенных корней в `meeting_search.py`; экранируется экспорт реплик SRT/VTT.
+- **UI, HUD, 64-битный Win32 ABI и MCP (`app/annotate.py`, `hud.py`, `meeting_hud.py`, `meetings_ui.py`, `settings_window.py`, `tray.py`, `winfx.py`, `mcp_server.py`).** Заданы 64-битные `argtypes`/`restype` в `winfx.py`; размер панели аннотаций измеряется после создания кнопок, типизирован `GetMonitorInfoW`; защищён `service.pending_update["tag"]` в трее; исправлен перехват `Ctrl+K` до обработчиков `Entry`/`Text`; ограничены минимальные размеры окон на high DPI; кэшируется перерисовка HUD/Встреч; в MCP разрешён явный `word_timestamps: false` и отклоняются `NaN`/`inf`.
+- **Установщик, lock-файлы и CI (`install.py`, `install_env.py`, `app/requirements*.txt`, `.github/workflows/release.yml`).** Сохраняются конфигурации GigaAM-only / External-ASR при обновлении (`choice_from_config` в `install_env.py`); проверка `service.lock` до изменения `.venv`; согласованы версии общих зависимостей (`filelock`, `packaging`, `pyyaml`); усилены гейты `release.yml` (`windows-test`, `libportaudio2`, `check_version.py`, `ruff_gate.py`, `mypy`).
+
+## 0.6.8 — 19 декабря 2026
+
+### Улучшено
+- **Фоновый прогрев `wetext` (`app/textclean.py`, `app/vibeforma/service.py`).** Прогревает настроенный нормализатор `text_cleanup` в одном daemon-потоке после перехода сервиса в `idle` (безопасный отказ без `wetext`, пропуск при выключенной очистке). Первое произнесённое число ускоряется с `564 мс` до `6,8 мс` (~83× быстрее).
+- **Кэшированные привязки Win32 `ctypes` (`app/insert.py`).** Переиспользует закэшированные в модуле сигнатуры функций `user32`/`kernel32` при работе с буфером обмена и окнами.
+
 ## 0.6.7 — 19 декабря 2026
 
 ### Добавлено
