@@ -41,7 +41,7 @@ const media = {
 
 const installParts = [
   'irm ',
-  'https://raw.githubusercontent.com/FormaMindPro/vibeforma/main/install.ps1',
+  'https://github.com/FormaMindPro/vibeforma/releases/latest/download/install.ps1',
   ' | iex',
 ];
 const installCommand = installParts.join('');
@@ -100,8 +100,8 @@ const en = {
     copy: 'This is not dictation, but a way to think aloud. Press, speak — <strong>the text appears where the cursor is</strong>: in a code editor, in a chat, in a document, in a project task. Click the sky — the form scatters and reassembles.',
     primary: 'Install',
     secondary: 'How it works',
-    releaseTag: '0.5.15',
-    releaseNews: 'Model in the settings header · GigaAM in the installer · Model update progress',
+    releaseTag: '0.6.9',
+    releaseNews: 'Deep-audit hardening · Meetings without a bot · Screenshot + Draw · OpenCode Go · VoiceStudio',
     metaLeftLabel: 'Environment',
     metaLeft: 'Windows · runs locally<br>Russian is a first-class language',
     metaRightLabel: 'Openness',
@@ -132,17 +132,17 @@ const en = {
     images: [media.nebula, media.starfield, media.planet, media.wave, media.organic, media.city],
   },
   engines: {
-    kicker: 'Two engines — the heart of VibeForma',
+    kicker: 'Two engines — plus external ASR',
     title: 'Two engines,<br><em>one local machine.</em>',
-    copy: 'Recognition runs on two engines, and both live on your computer: Whisper and GigaAM v4 work offline once their weights are on disk. Whisper is the primary engine and the one we recommend; GigaAM is the second engine, built for Russian and English.',
+    copy: 'Recognition runs locally on two engines — Whisper and GigaAM (v4 for Russian/English and Multilingual-v2 for 21 languages) — offline once weights are on disk. Already running VoiceStudio? Point the Whisper slot at VoiceStudio external ASR to reuse it without duplicating 2+ GB of weights.',
     cards: [
       {
         no: '01',
         glyph: 'G',
-        tag: 'Second engine · RU/EN',
-        name: 'GigaAM v4',
-        role: 'The second dictation engine: Russian and English, on the CPU, no CUDA needed.',
-        points: ['v4_rnnt — the more accurate model', 'v4_ctc — the faster model', 'Weights 464 MB, downloaded on the first enable'],
+        tag: 'Second engine · CPU · 21 languages',
+        name: 'GigaAM v4 + Multilingual-v2',
+        role: 'The second dictation engine on CPU with no CUDA needed: fast Russian/English and a 21-language multilingual checkpoint.',
+        points: ['v4_rnnt (accurate) and v4_ctc (fast) for RU/EN · 464 MB', 'multilingual_v2_rnnt for 21 languages · 1.57 GB', 'Dedicated /gigaam/v1 HTTP API channel'],
         href: '/models/',
         link: 'GigaAM models →',
         featured: false,
@@ -150,12 +150,12 @@ const en = {
       {
         no: '02',
         glyph: 'W',
-        tag: 'Primary engine · recommended',
-        name: 'Whisper',
-        role: 'The primary engine and the default for dictation in about 99 languages.',
-        points: ['large-v3-turbo — the default model', 'large-v3, medium and small, switched without a restart', 'Also handles files, history and the local API'],
+        tag: 'Primary engine · or VoiceStudio',
+        name: 'Whisper / VoiceStudio ASR',
+        role: 'The primary engine for ~99 languages — or connect an existing VoiceStudio OpenAI-compatible server without duplicating 2+ GB of Whisper weights.',
+        points: ['large-v3-turbo default · large-v3, medium, small live-switched', 'VoiceStudio external ASR replaces the local Whisper slot', 'Dedicated /whisper/v1 channel, files, history and meetings'],
         href: '/models/',
-        link: 'Whisper models →',
+        link: 'Whisper & VoiceStudio →',
         featured: true,
       },
     ],
@@ -177,14 +177,14 @@ const en = {
   trust: {
     kicker: 'Can you trust it',
     title: 'Everything local,<br><em>nothing extra.</em>',
-    copy: 'No accounts, no telemetry. History is off by default. The network is needed only to download the model and check for updates.',
+    copy: 'No accounts, no telemetry. History is off by default. Updates download install.ps1 verified against SHA256SUMS over HTTPS-only redirects.',
     cardTitle: 'What stays on your computer',
     rows: [
       { label: 'Accounts', value: 'Not needed' },
       { label: 'Telemetry', value: 'None' },
       { label: 'History', value: 'Off by default' },
       { label: 'Network', value: 'Model download · update checks' },
-      { label: 'Updates', value: 'Zip · SHA256SUMS' },
+      { label: 'Updates', value: 'SHA256SUMS-verified install.ps1 · HTTPS-only' },
       { label: 'Source', value: 'MIT license' },
     ],
     cta: 'Install',
@@ -221,7 +221,7 @@ const en = {
     copy: 'One-command install, MIT sources. Next to it — the path to FormaMind (in development) and the feature plan.',
     primary: 'Install',
     secondary: 'Feature plan',
-    note: 'Windows 10/11 x64 · Python 3.10+ in PATH · The model downloads once; after that dictation works offline.',
+    note: 'Windows 10/11 x64 · Python 3.10–3.14 in PATH · The model downloads once (or connect VoiceStudio); after that dictation works offline.',
     copyLabel: 'Copy',
     copiedLabel: 'Copied',
   },
@@ -243,6 +243,7 @@ const en = {
     docsLabel: 'Documentation',
     docs: [
       { label: 'Introduction', href: docHref('/introduction/') },
+      { label: 'VibeForma vs Hex', href: docHref('/comparison/') },
       { label: 'Quickstart', href: docHref('/quickstart/') },
       { label: 'Installation', href: docHref('/installation/') },
       { label: 'Dictation', href: docHref('/dictation/') },
@@ -293,8 +294,8 @@ const ru = {
     copy: 'Это не диктовка, а способ мыслить вслух. Нажал, сказал — <strong>текст появляется там, где стоит курсор</strong>: в редакторе кода, в чате, в документе, в задаче проекта. Кликни по небу — форма рассыплется и соберётся снова.',
     primary: 'Установить',
     secondary: 'Как это работает',
-    releaseTag: '0.5.15',
-    releaseNews: 'Модель в шапке · GigaAM в мастере · Ход обновления модели',
+    releaseTag: '0.6.9',
+    releaseNews: 'Глубокий аудит (69 исправлений) · Встречи без бота · Скриншот + рисование · OpenCode Go · VoiceStudio',
     metaLeftLabel: 'Среда',
     metaLeft: 'Windows · работает локально<br>Русский язык — родной',
     metaRightLabel: 'Открытость',
@@ -325,17 +326,17 @@ const ru = {
     images: [media.nebula, media.starfield, media.planet, media.wave, media.organic, media.city],
   },
   engines: {
-    kicker: 'Два движка — сердце VibeForma',
+    kicker: 'Два движка — плюс внешний ASR',
     title: 'Два движка,<br><em>одна локальная машина.</em>',
-    copy: 'Распознавание идёт двумя движками, и оба живут на вашем компьютере: Whisper и GigaAM v4 работают офлайн, когда веса уже на диске. Для русского языка основной рекомендуемый движок — GigaAM: он лучше и качественнее распознаёт русскую речь. Whisper — основной движок по умолчанию для остальных языков.',
+    copy: 'Распознавание идёт локально на двух движках — Whisper и GigaAM (v4 для русского/английского и Multilingual-v2 для 21 языка) — офлайн, когда веса на диске. Уже запущен VoiceStudio? Направьте слот Whisper на внешний ASR VoiceStudio, чтобы не дублировать 2+ ГБ весов.',
     cards: [
       {
         no: '01',
         glyph: 'G',
-        tag: 'Рекомендуем для русского · RU/EN',
-        name: 'GigaAM v4',
-        role: 'Основной рекомендуемый движок для русского языка: работает на CPU без CUDA и создан для русской речи.',
-        points: ['v4_rnnt — точнее', 'v4_ctc — быстрее', 'Веса 464 МБ, скачиваются при первом включении'],
+        tag: 'Рекомендуем для русского · CPU · 21 язык',
+        name: 'GigaAM v4 + Multilingual-v2',
+        role: 'Второй движок на CPU без CUDA: точное распознавание русской и английской речи плюс мультиязычный чекпоинт на 21 язык.',
+        points: ['v4_rnnt (точнее) и v4_ctc (быстрее) для RU/EN · 464 МБ', 'multilingual_v2_rnnt для 21 языка · 1,57 ГБ', 'Выделенный канал HTTP API /gigaam/v1'],
         href: '/models/',
         link: 'Модели GigaAM →',
         featured: true,
@@ -343,12 +344,12 @@ const ru = {
       {
         no: '02',
         glyph: 'W',
-        tag: 'Основной движок',
-        name: 'Whisper',
-        role: 'Движок по умолчанию для диктовки примерно на 99 языках.',
-        points: ['large-v3-turbo — модель по умолчанию', 'large-v3, medium и small — смена без перезапуска', 'Также файлы, история и локальный API'],
+        tag: 'Основной движок · или VoiceStudio',
+        name: 'Whisper / VoiceStudio ASR',
+        role: 'Основной движок примерно для 99 языков — либо подключение к существующему OpenAI-совместимому серверу VoiceStudio без дублирования 2+ ГБ весов Whisper.',
+        points: ['large-v3-turbo по умолчанию · смена моделей без перезапуска', 'Внешний ASR VoiceStudio заменяет локальный слот Whisper', 'Выделенный канал /whisper/v1, файлы, история и встречи'],
         href: '/models/',
-        link: 'Модели Whisper →',
+        link: 'Whisper и VoiceStudio →',
         featured: false,
       },
     ],
@@ -370,14 +371,14 @@ const ru = {
   trust: {
     kicker: 'Можно ли доверять',
     title: 'Всё локально,<br><em>ничего лишнего.</em>',
-    copy: 'Без аккаунтов и телеметрии. История выключена по умолчанию. Сеть нужна только для загрузки модели и проверки обновлений.',
+    copy: 'Без аккаунтов и телеметрии. История выключена по умолчанию. Обновления скачивают install.ps1 с проверкой по SHA256SUMS и разрешают только HTTPS-редиректы.',
     cardTitle: 'Что остаётся на вашем компьютере',
     rows: [
       { label: 'Аккаунты', value: 'Не нужны' },
       { label: 'Телеметрия', value: 'Отсутствует' },
       { label: 'История', value: 'Выключена по умолчанию' },
       { label: 'Сеть', value: 'Загрузка модели · проверка обновлений' },
-      { label: 'Обновления', value: 'Zip · SHA256SUMS' },
+      { label: 'Обновления', value: 'install.ps1 по SHA256SUMS · только HTTPS' },
       { label: 'Исходники', value: 'Лицензия MIT' },
     ],
     cta: 'Установить',
@@ -414,7 +415,7 @@ const ru = {
     copy: 'Установка одной командой, исходники под лицензией MIT. Рядом — путь к FormaMind (в разработке) и план функций.',
     primary: 'Установить',
     secondary: 'План функций',
-    note: 'Windows 10/11 x64 · Python 3.10+ в PATH · Модель распознавания скачивается один раз; после этого диктовка работает офлайн.',
+    note: 'Windows 10/11 x64 · Python 3.10–3.14 в PATH · Модель распознавания скачивается один раз (или подключите VoiceStudio); после этого диктовка работает офлайн.',
     copyLabel: 'Копировать',
     copiedLabel: 'Скопировано',
   },
@@ -436,6 +437,7 @@ const ru = {
     docsLabel: 'Документация',
     docs: [
       { label: 'Введение', href: docHref('/introduction/') },
+      { label: 'VibeForma и Hex', href: docHref('/comparison/') },
       { label: 'Быстрый старт', href: docHref('/quickstart/') },
       { label: 'Установка', href: docHref('/installation/') },
       { label: 'Диктовка', href: docHref('/dictation/') },
@@ -834,11 +836,11 @@ const jsonLd = {
 
           {isRu ? (
             <>
-              <p class="flight-copy" data-reveal="">План из этого списка выполнен — всё перечисленное уже работает, полный каталог функций — в секции выше. Дальше развиваемся открыто: исходный код, обсуждения и пожелания живут на GitHub. Смотрите, предлагайте, участвуйте.</p><div class="flight-grid"><a class="flight-card" href="https://github.com/FormaMindPro/vibeforma/discussions/categories/ideas" target="_blank" rel="noopener"><div class="flight-img" style="background-image:url('/catalog/github-ideas.webp')"></div><span class="flight-tag">ideas</span><h3 class="flight-name">Пожелания</h3><p class="flight-desc">Расскажите, чего не хватает в работе с текстом и голосом. Идеи отсюда становятся функциями — этот сайт вырос из таких пожеланий.</p><span class="flight-cta">Предложить идею →</span></a><a class="flight-card" href="https://github.com/FormaMindPro/vibeforma/discussions" target="_blank" rel="noopener"><div class="flight-img" style="background-image:url('/catalog/github-discussions.webp')"></div><span class="flight-tag">discussions</span><h3 class="flight-name">Обсуждения</h3><p class="flight-desc">Открытые разговоры о подходе, сценариях и опыте. Задайте вопрос, поделитесь своим потоком работы — ответят живые люди.</p><span class="flight-cta">Вступить в обсуждение →</span></a><a class="flight-card" href="https://github.com/FormaMindPro/vibeforma/issues" target="_blank" rel="noopener"><div class="flight-img" style="background-image:url('/catalog/github-issues.webp')"></div><span class="flight-tag">issues</span><h3 class="flight-name">Замечания</h3><p class="flight-desc">Что-то пошло не так? Опишите шаги, приложите лог — разберёмся и отметим исправление в релизах.</p><span class="flight-cta">Сообщить о проблеме →</span></a><a class="flight-card" href="https://github.com/FormaMindPro/vibeforma/wiki" target="_blank" rel="noopener"><div class="flight-img" style="background-image:url('/catalog/github-wiki.webp')"></div><span class="flight-tag">wiki</span><h3 class="flight-name">Вики</h3><p class="flight-desc">Установка, настройка, команды и ответы на частые вопросы — вся документация в одном месте.</p><span class="flight-cta">Открыть вики →</span></a><a class="flight-card" href="https://github.com/FormaMindPro/vibeforma/releases" target="_blank" rel="noopener"><div class="flight-img" style="background-image:url('/catalog/github-releases.webp')"></div><span class="flight-tag">releases</span><h3 class="flight-name">Релизы</h3><p class="flight-desc">Что нового: версии, изменения, исправления. Следите за тем, как продукт становится лучше.</p><span class="flight-cta">Смотреть релизы →</span></a><a class="flight-card" href="https://github.com/FormaMindPro/vibeforma" target="_blank" rel="noopener"><div class="flight-img" style="background-image:url('/catalog/github-code.webp')"></div><span class="flight-tag">code</span><h3 class="flight-name">Код</h3><p class="flight-desc">Исходный код открыт: изучайте, форкайте, собирайте свою сборку. Двигаем продукт вместе.</p><span class="flight-cta">Открыть репозиторий →</span></a></div>
+              <p class="flight-copy" data-reveal="">План из этого списка выполнен — всё перечисленное уже работает, полный каталог функций — в секции выше. Дальше развиваемся открыто: исходный код, обсуждения и пожелания живут на GitHub. Выбираете между локальными диктовками? Посмотрите честное сравнение <a href={docHref('/comparison/')}>VibeForma и Hex (anomalyco/hex) →</a></p><div class="flight-grid"><a class="flight-card" href="https://github.com/FormaMindPro/vibeforma/discussions/categories/ideas" target="_blank" rel="noopener"><div class="flight-img" style="background-image:url('/catalog/github-ideas.webp')"></div><span class="flight-tag">ideas</span><h3 class="flight-name">Пожелания</h3><p class="flight-desc">Расскажите, чего не хватает в работе с текстом и голосом. Идеи отсюда становятся функциями — этот сайт вырос из таких пожеланий.</p><span class="flight-cta">Предложить идею →</span></a><a class="flight-card" href="https://github.com/FormaMindPro/vibeforma/discussions" target="_blank" rel="noopener"><div class="flight-img" style="background-image:url('/catalog/github-discussions.webp')"></div><span class="flight-tag">discussions</span><h3 class="flight-name">Обсуждения</h3><p class="flight-desc">Открытые разговоры о подходе, сценариях и опыте. Задайте вопрос, поделитесь своим потоком работы — ответят живые люди.</p><span class="flight-cta">Вступить в обсуждение →</span></a><a class="flight-card" href="https://github.com/FormaMindPro/vibeforma/issues" target="_blank" rel="noopener"><div class="flight-img" style="background-image:url('/catalog/github-issues.webp')"></div><span class="flight-tag">issues</span><h3 class="flight-name">Замечания</h3><p class="flight-desc">Что-то пошло не так? Опишите шаги, приложите лог — разберёмся и отметим исправление в релизах.</p><span class="flight-cta">Сообщить о проблеме →</span></a><a class="flight-card" href="https://github.com/FormaMindPro/vibeforma/wiki" target="_blank" rel="noopener"><div class="flight-img" style="background-image:url('/catalog/github-wiki.webp')"></div><span class="flight-tag">wiki</span><h3 class="flight-name">Вики</h3><p class="flight-desc">Установка, настройка, команды и ответы на частые вопросы — вся документация в одном месте.</p><span class="flight-cta">Открыть вики →</span></a><a class="flight-card" href="https://github.com/FormaMindPro/vibeforma/releases" target="_blank" rel="noopener"><div class="flight-img" style="background-image:url('/catalog/github-releases.webp')"></div><span class="flight-tag">releases</span><h3 class="flight-name">Релизы</h3><p class="flight-desc">Что нового: версии, изменения, исправления. Следите за тем, как продукт становится лучше.</p><span class="flight-cta">Смотреть релизы →</span></a><a class="flight-card" href="https://github.com/FormaMindPro/vibeforma" target="_blank" rel="noopener"><div class="flight-img" style="background-image:url('/catalog/github-code.webp')"></div><span class="flight-tag">code</span><h3 class="flight-name">Код</h3><p class="flight-desc">Исходный код открыт: изучайте, форкайте, собирайте свою сборку. Двигаем продукт вместе.</p><span class="flight-cta">Открыть репозиторий →</span></a></div>
             </>
           ) : (
             <>
-              <p class="flight-copy" data-reveal="">The plan from this list is done — everything listed already works, and the full catalog of features is in the section above. From here we grow in the open: the source code, discussions and ideas live on GitHub. Look around, suggest, take part.</p>
+              <p class="flight-copy" data-reveal="">The plan from this list is done — everything listed already works, and the full catalog of features is in the section above. From here we grow in the open: the source code, discussions and ideas live on GitHub. Weighing local dictation apps? Read an honest comparison of <a href={docHref('/comparison/')}>VibeForma vs Hex (anomalyco/hex) →</a></p>
               <div class="flight-grid">
                 <a class="flight-card" href="https://github.com/FormaMindPro/vibeforma/discussions/categories/ideas" target="_blank" rel="noopener"><div class="flight-img" style="background-image:url('/catalog/github-ideas.webp')"></div><span class="flight-tag">ideas</span><h3 class="flight-name">Wishes</h3><p class="flight-desc">Tell us what's missing in working with text and voice. Ideas from here become features — this site grew from such wishes.</p><span class="flight-cta">Suggest an idea →</span></a>
                 <a class="flight-card" href="https://github.com/FormaMindPro/vibeforma/discussions" target="_blank" rel="noopener"><div class="flight-img" style="background-image:url('/catalog/github-discussions.webp')"></div><span class="flight-tag">discussions</span><h3 class="flight-name">Discussions</h3><p class="flight-desc">Open conversations about the approach, scenarios and experience. Ask a question, share your workflow — real people answer.</p><span class="flight-cta">Join the discussion →</span></a>

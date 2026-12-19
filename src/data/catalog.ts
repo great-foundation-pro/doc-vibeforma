@@ -28,12 +28,12 @@ export const catalogIntro: Record<
   en: {
     kicker: 'Features',
     titleHtml: 'What already <em>works</em>',
-    copy: 'The section that lays out everything the product does: ten categories, each with its own sections.',
+    copy: 'The section that lays out everything the product does in v0.6.9: twelve categories, each with its own sections.',
   },
   ru: {
     kicker: 'Функционал',
     titleHtml: 'То, что уже <em>работает</em>',
-    copy: 'Раздел, где расписан весь функционал: десять категорий, у каждой — свои разделы.',
+    copy: 'Раздел, где расписан весь функционал v0.6.9: двенадцать категорий, у каждой — свои разделы.',
   },
 };
 
@@ -64,16 +64,16 @@ export const releaseStrip: {
   link: { label: Record<CatalogLocale, string>; href: Record<CatalogLocale, string> };
 } = {
   label: {
-    en: '0.5.8–0.5.12 · new in the last releases',
-    ru: '0.5.8–0.5.12 · новое в последних релизах',
+    en: '0.6.0–0.6.9 · new in the last releases',
+    ru: '0.6.0–0.6.9 · новое в последних релизах',
   },
   chips: [
-    { key: 'cancelled-take', label: { en: 'A cancelled take stays out of the next one', ru: 'Отменённая диктовка не попадает в следующую' } },
-    { key: 'local-token', label: { en: 'The local token never leaves the host', ru: 'Локальный токен не покидает хост' } },
-    { key: 'private-draft', label: { en: 'Privacy hides the draft', ru: 'Приватность скрывает черновик' } },
-    { key: 'streamed-upload', label: { en: 'The file API streams uploads', ru: 'Файловый API принимает загрузку потоком' } },
-    { key: 'adopted-handoff', label: { en: 'A chunk rejected at stop still reaches the words', ru: 'Кусок, отклонённый при остановке, доходит до текста' } },
-    { key: 'honest-config', label: { en: 'A hand-edited config cannot crash the app', ru: 'Правка config.json вручную не роняет приложение' } },
+    { key: 'meetings', label: { en: 'Meetings without a bot (WASAPI + portrait HUD)', ru: 'Встречи без бота (WASAPI + портретный HUD)' } },
+    { key: 'files-cli', label: { en: 'Search, CLI & 5 read-only Meetings MCP tools', ru: 'Поиск, CLI и 5 read-only MCP-инструментов встреч' } },
+    { key: 'visual-ai', label: { en: 'Screenshot + drawing pasted via CF_DIB', ru: 'Скриншот + рисование со вставкой через CF_DIB' } },
+    { key: 'visual-ai', label: { en: 'OpenCode Go (muse-ember-1.1) cleanup & agent mode', ru: 'OpenCode Go (muse-ember-1.1): очистка и режим агента' } },
+    { key: 'visual-ai', label: { en: 'VoiceStudio external ASR (zero duplicate Whisper)', ru: 'Внешний ASR VoiceStudio (без дублей Whisper)' } },
+    { key: 'privacy', label: { en: '69-fix security audit & SHA256SUMS-verified updater', ru: 'Аудит безопасности (69 исправлений) и SHA256SUMS-обновлятор' } },
   ],
   link: {
     label: { en: 'All changes', ru: 'Все изменения' },
@@ -111,6 +111,10 @@ export const catalog: CatalogCategory[] = [
         'Recognition runs exactly in the selected language, no guessing.',
         'Language switching — in the tray and in the settings.',
         'The installer speaks Russian on Russian Windows.',
+        {
+          t: 'Dual local engines (faster-whisper + GigaAM v4 / Multilingual-v2 for 21 languages) plus optional VoiceStudio external ASR without duplicating 2+ GB of weights.',
+          tag: '0.6.0',
+        },
       ],
       ru: [
         'Хоткей — говорите — текст вставляется там, где стоял курсор.',
@@ -126,6 +130,10 @@ export const catalog: CatalogCategory[] = [
         'Распознавание идёт ровно выбранным языком, без угадывания.',
         'Переключение языка — в трее и в настройках.',
         'Установщик говорит по-русски на русской Windows.',
+        {
+          t: 'Два локальных движка (faster-whisper + GigaAM v4 / Multilingual-v2 на 21 язык) и опциональный внешний ASR VoiceStudio без дублирования 2+ ГБ весов.',
+          tag: '0.6.0',
+        },
       ],
     },
     docs: { en: '/dictation/', ru: '/ru/dictation/' },
@@ -166,6 +174,14 @@ export const catalog: CatalogCategory[] = [
         'Service keys: Ctrl+F — search, Ctrl+S — save, Esc — close; Reset doesn\'t touch the model, dictionary and history.',
         'Hotkey change with protection: an invalid combination isn\'t saved, the previous one remains.',
         'Model change via a progress dialog inside the window; during dictation — the answer "busy".',
+        {
+          t: 'Global Ctrl+K quick-jump bar, collapsed setup cards, Output transform preview (dictionary → rules → snippets → cleanup → opencode), and responsive settings rail.',
+          tag: '0.6.6',
+        },
+        {
+          t: 'HUD vector pencil button (Screenshot + Draw) and Meetings HUD toggle next to the mic button.',
+          tag: '0.6.6',
+        },
       ],
       ru: [
         'Панель мониторинга: уровень микрофона, индикатор VAD, стриминг распознанного текста; прозрачность и авторасширение настраиваются.',
@@ -188,6 +204,14 @@ export const catalog: CatalogCategory[] = [
         'Служебные клавиши: Ctrl+F — поиск, Ctrl+S — сохранить, Esc — закрыть; Reset не трогает модель, словарь и историю.',
         'Смена хоткея с защитой: невалидная комбинация не сохраняется, прежняя остаётся.',
         'Смена модели через диалог прогресса внутри окна; при идущей диктовке — ответ «busy».',
+        {
+          t: 'Глобальный быстрый переход Ctrl+K, свёрнутые карточки настройки, предпросмотр цепочки преобразований (словарь → правила → сниппеты → чистка → opencode) и адаптивное меню.',
+          tag: '0.6.6',
+        },
+        {
+          t: 'Векторные иконки карандаша (скриншот + рисование) и окна встреч прямо в шапке HUD.',
+          tag: '0.6.6',
+        },
       ],
     },
     docs: { en: '/interface/', ru: '/ru/interface/' },
@@ -273,7 +297,15 @@ export const catalog: CatalogCategory[] = [
         'Job queue with pause, resume and priority of live dictation.',
         'Tray item "Transcribe file…" and a progress line in the panel.',
         '--transcribe on the command line.',
-        'MCP server for AI agents (0.4.5): mcp.cmd as a stdio server — capabilities, file transcription and job status; the service stays loopback-only.',
+        'MCP server for AI agents: mcp.cmd as a stdio server with 8 tools — 3 transcription/status tools plus 5 read-only offline Meetings tools; the service stays loopback-only.',
+        {
+          t: 'Two pinned HTTP API channels (/whisper/v1 and /gigaam/v1) alongside the shared /v1 endpoint so clients target an engine without changing the global default.',
+          tag: '0.6.0',
+        },
+        {
+          t: 'Standalone read-only Meetings CLI (app/meetings_cli.py): list, show, chapters, search, export (md/srt/vtt) with --json and exit codes 0/2/3.',
+          tag: '0.6.7',
+        },
         'OpenAI-compatible transcription endpoint and job API.',
         'Extended location.json and a named pipe for local wrappers.',
         'Settings for file roots, size and duration limits, job storage.',
@@ -289,7 +321,15 @@ export const catalog: CatalogCategory[] = [
         'Очередь заданий с паузой, возобновлением и приоритетом живой диктовки.',
         'Пункт трея «Транскрибировать файл…» и строка прогресса в панели.',
         '--transcribe в командной строке.',
-        'MCP-сервер для ИИ-агентов (0.4.5): mcp.cmd как stdio-сервер — возможности, транскрибация файла и статус задания; сервис остаётся только на loopback.',
+        'MCP-сервер для ИИ-агентов: mcp.cmd как stdio-сервер с 8 инструментами — 3 инструмента транскрибации и статуса плюс 5 read-only офлайн-инструментов встреч; сервис остаётся только на loopback.',
+        {
+          t: 'Два закреплённых канала HTTP API (/whisper/v1 и /gigaam/v1) рядом с общим /v1: клиенты обращаются к нужному движку без смены глобального выбора.',
+          tag: '0.6.0',
+        },
+        {
+          t: 'Автономный read-only CLI встреч (app/meetings_cli.py): list, show, chapters, search, export (md/srt/vtt) с --json и кодами возврата 0/2/3.',
+          tag: '0.6.7',
+        },
         'OpenAI-совместимый эндпоинт транскрибации и job-API.',
         'Расширенный location.json и именованный канал для локальных обвязок.',
         'Настройки корней файлов, лимитов размера и длительности, хранения заданий.',
@@ -324,8 +364,16 @@ export const catalog: CatalogCategory[] = [
         'The model and installation directory are chosen during setup.',
         'Auto-update offers a release rather than installing silently — the "Update" button on the panel.',
         {
-          t: 'Removal — uninstall.cmd: --keep-data keeps models and config, --remove-data removes everything the app created and leaves the folder ready for a fresh install; links are never followed outside.',
-          tag: '0.5.1',
+          t: 'Verified release bootstrap: in-app updates download the release install.ps1, check its SHA-256 against SHA256SUMS, and enforce HTTPS-only redirects.',
+          tag: '0.6.9',
+        },
+        {
+          t: '--external-asr-url skips downloading local Whisper weights; upgrades preserve GigaAM-only and External-ASR configs via choice_from_config.',
+          tag: '0.6.0',
+        },
+        {
+          t: 'Removal — uninstall.cmd: --keep-data keeps models and config, --remove-data removes everything the app created; paths pass via env vars and --yes/-y skips pause.',
+          tag: '0.6.9',
         },
       ],
       ru: [
@@ -335,8 +383,16 @@ export const catalog: CatalogCategory[] = [
         'Модель и каталог установки выбираются при установке.',
         'Автообновление предлагает релиз, а не ставит молча — кнопка «Обновить» на панели.',
         {
-          t: 'Удаление — uninstall.cmd: --keep-data сохраняет модели и конфиг, --remove-data убирает всё созданное приложением и оставляет папку готовой к чистой установке; ссылки наружу не преследуются.',
-          tag: '0.5.1',
+          t: 'Проверенный загрузчик релизов: обновления скачивают релизный install.ps1, сверяют SHA-256 по SHA256SUMS и разрешают только HTTPS-редиректы.',
+          tag: '0.6.9',
+        },
+        {
+          t: 'Флаг --external-asr-url пропускает скачивание локальных весов Whisper; обновления сохраняют GigaAM-only и External-ASR конфиги через choice_from_config.',
+          tag: '0.6.0',
+        },
+        {
+          t: 'Удаление — uninstall.cmd: --keep-data сохраняет модели и конфиг, --remove-data убирает всё созданное приложением; пути идут через переменные среды, --yes/-y пропускает паузу.',
+          tag: '0.6.9',
         },
       ],
     },
@@ -364,6 +420,10 @@ export const catalog: CatalogCategory[] = [
         '--selftest self-check: imports, model, test audio file, recognized text.',
         'Error catalog: every error has a code, a clear message and the next action.',
         'Troubleshooting guide: microphone, port, disk space, model, paste, updates.',
+        {
+          t: 'Deep-audit hardening (69 fixes): SHA256SUMS-verified install.ps1, HTTPS-only redirects, fail-closed named pipe SDDL with PIPE_REJECT_REMOTE_CLIENTS, Clipboard History exclusion for API tokens, and no plaintext words in dictlearn logs.',
+          tag: '0.6.9',
+        },
       ],
       ru: [
         'Логи с ротацией: текст диктовки не пишется никогда; никакой телеметрии, аккаунтов, токенов.',
@@ -372,6 +432,10 @@ export const catalog: CatalogCategory[] = [
         'Самопроверка --selftest: импорты, модель, тестовый аудиофайл, распознанный текст.',
         'Каталог ошибок: у каждой ошибки код, понятное сообщение и следующее действие.',
         'Руководство по типовым проблемам: микрофон, порт, место на диске, модель, вставка, обновления.',
+        {
+          t: 'Глубокий аудит (69 исправлений): проверка install.ps1 по SHA256SUMS, только HTTPS-редиректы, fail-closed SDDL именованного канала и PIPE_REJECT_REMOTE_CLIENTS, исключение API-токенов из истории буфера и отсутствие слов пользователя в логах dictlearn.',
+          tag: '0.6.9',
+        },
       ],
     },
     docs: { en: '/privacy/', ru: '/ru/privacy/' },
@@ -579,6 +643,10 @@ export const catalog: CatalogCategory[] = [
           t: 'Sentence captions from word timestamps in SRT/VTT.',
           tag: '0.5.0',
         },
+        {
+          t: 'Background wetext prewarm (first spoken number: 564 ms → 6.8 ms, ~83× faster) and cached pure-NumPy FIR resampling (~96× faster on 48→16 kHz).',
+          tag: '0.6.8',
+        },
       ],
       ru: [
         {
@@ -629,9 +697,147 @@ export const catalog: CatalogCategory[] = [
           t: 'Субтитры по предложениям из таймкодов слов в SRT/VTT.',
           tag: '0.5.0',
         },
+        {
+          t: 'Фоновый прогрев wetext (первое произнесённое число: 564 мс → 6,8 мс, ~83× быстрее) и кэшированный FIR-ресемплинг на NumPy (~96× быстрее на 48→16 кГц).',
+          tag: '0.6.8',
+        },
       ],
     },
     docs: { en: '/dictation/', ru: '/ru/dictation/' },
+    wide: true,
+  },
+  {
+    key: 'meetings',
+    no: '11',
+    image: '09-system-audio.webp',
+    flag: { en: '0.6.5–0.6.9', ru: '0.6.5–0.6.9' },
+    title: { en: 'Meetings without a bot', ru: 'Встречи без бота' },
+    tagline: {
+      en: 'Dual-stream WASAPI capture, portrait floating HUD, offline full-text search, CLI and 5 read-only MCP tools.',
+      ru: 'Двухпоточный захват WASAPI, портретный HUD, офлайн-поиск по тексту, CLI и 5 read-only MCP-инструментов.',
+    },
+    desc: {
+      en: 'Record calls locally with zero meeting bots: microphone (You) and system output WASAPI loopback (Them) on a single monotonic clock.',
+      ru: 'Записывайте созвоны локально без ботов: микрофон («Вы») и системный вывод WASAPI loopback («Собеседник») на единых монотонных часах.',
+    },
+    items: {
+      en: [
+        {
+          t: 'Live dual-stream capture (you / them): automatic loopback reconnect, mono (2, 1) HFP headset fallback, and pause/resume so live dictation always gets the microphone unobstructed.',
+          tag: '0.6.6',
+        },
+        {
+          t: 'Portrait floating Meetings HUD (348×560): dual audio meters, live segment search with highlighting, saved meeting picker, and MD/SRT/Notes/Folder actions.',
+          tag: '0.6.6',
+        },
+        {
+          t: 'Local store with retention policy (24h / 7d / 30d / forever moving expired entries into _trash/), opt-in raw WAV (meetings_save_audio), local heuristic chapters/summary, and optional OpenCode V2 writer.',
+          tag: '0.6.5',
+        },
+        {
+          t: 'Offline full-text search (app/meeting_search.py) with root stemming across saved transcripts without launching the desktop app or loading a model.',
+          tag: '0.6.7',
+        },
+        {
+          t: 'Standalone read-only Meetings CLI (app/meetings_cli.py): list, show, chapters, search, export (md/srt/vtt) with --json, --since, --from, --to and exit codes 0/2/3.',
+          tag: '0.6.7',
+        },
+        {
+          t: 'Five read-only Meetings MCP tools: vibeforma_meetings_list, vibeforma_meeting_search, vibeforma_meeting_transcript (cursor-paginated, speaker filter), vibeforma_meeting_notes, vibeforma_meeting_chapters.',
+          tag: '0.6.7',
+        },
+      ],
+      ru: [
+        {
+          t: 'Живой двухпоточный захват (you / them): автопереподключение loopback, резервный моно-режим (2, 1) для HFP-гарнитур и pause/resume, чтобы диктовка всегда получала микрофон без помех.',
+          tag: '0.6.6',
+        },
+        {
+          t: 'Портретный плавающий HUD встреч (348×560): два индикатора уровня, живой поиск по сегментам с подсветкой, выбор сохранённых встреч и кнопки MD/SRT/Notes/Folder.',
+          tag: '0.6.6',
+        },
+        {
+          t: 'Локальное хранилище с политикой хранения (24h / 7d / 30d / forever с переносом в _trash/), opt-in запись сырого WAV (meetings_save_audio), локальные главы/сводка и опциональный OpenCode V2.',
+          tag: '0.6.5',
+        },
+        {
+          t: 'Офлайн-поиск по полному тексту (app/meeting_search.py) со стеммингом без запуска приложения и без загрузки модели.',
+          tag: '0.6.7',
+        },
+        {
+          t: 'Автономный read-only CLI встреч (app/meetings_cli.py): list, show, chapters, search, export (md/srt/vtt) с --json, --since, --from, --to и кодами возврата 0/2/3.',
+          tag: '0.6.7',
+        },
+        {
+          t: 'Пять read-only MCP-инструментов встреч: vibeforma_meetings_list, vibeforma_meeting_search, vibeforma_meeting_transcript (пагинация и фильтр по говорящему), vibeforma_meeting_notes, vibeforma_meeting_chapters.',
+          tag: '0.6.7',
+        },
+      ],
+    },
+    docs: { en: '/dictation/', ru: '/ru/dictation/' },
+    wide: true,
+  },
+  {
+    key: 'visual-ai',
+    no: '12',
+    image: '02-panel.webp',
+    flag: { en: '0.6.0–0.6.9', ru: '0.6.0–0.6.9' },
+    title: { en: 'Screenshot + Draw, OpenCode Go & VoiceStudio', ru: 'Скриншот + рисование, OpenCode Go и VoiceStudio' },
+    tagline: {
+      en: 'Annotate multi-monitor screenshots straight into CF_DIB, rewrite via OpenCode Go, and reuse VoiceStudio ASR.',
+      ru: 'Рисуйте поверх скриншотов со вставкой через CF_DIB, чистите текст через OpenCode Go и переиспользуйте VoiceStudio ASR.',
+    },
+    desc: {
+      en: 'Visual dictation, optional loopback OpenCode V2 rewriting, and external OpenAI-compatible ASR — all wired into the Connection tab and HUD.',
+      ru: 'Визуальная диктовка, опциональная постобработка через локальный OpenCode V2 и внешний OpenAI-совместимый ASR — всё на вкладке «Подключение» и в HUD.',
+    },
+    items: {
+      en: [
+        {
+          t: 'Two-step multi-monitor screenshot & drawing editor (app/annotate.py): native 1:1 DPI v2 selector, freehand pen (1), highlight box (2), vector arrow (3), numbered points (4), 4 colors and Ctrl+Z undo.',
+          tag: '0.6.4',
+        },
+        {
+          t: 'Direct Windows CF_DIB clipboard image paste (default annotate_output: "clipboard"): pastes the annotated image via layout-independent Ctrl+VK_V ahead of your text with zero leftover files.',
+          tag: '0.6.4',
+        },
+        {
+          t: 'OpenCode V2 / OpenCode Go (opencode-go/muse-ember-1.1) post-ASR cleanup & agent_prompt mode: loopback service discovery, short-dictation fast path (opencode_min_words), voice rewrite trigger, and 16 KB style guide file.',
+          tag: '0.6.4',
+        },
+        {
+          t: 'Per-app OpenCode profiles: all five opencode_* keys preserved and validated per application rule, plus optional OpenCode V2 vision analysis.',
+          tag: '0.6.9',
+        },
+        {
+          t: 'VoiceStudio external ASR (external_asr_url, OpenAI-compatible): replaces the local Whisper slot with zero duplicate 2+ GB weights, masked Bearer token, live probe, and health-gated duplicate cleanup.',
+          tag: '0.6.0',
+        },
+      ],
+      ru: [
+        {
+          t: 'Двухшаговый редактор скриншотов для нескольких мониторов (app/annotate.py): выбор области 1:1 DPI v2, перо (1), рамка (2), векторная стрелка (3), нумерованные точки (4), 4 цвета и отмена Ctrl+Z.',
+          tag: '0.6.4',
+        },
+        {
+          t: 'Прямая вставка изображения через CF_DIB (annotate_output: "clipboard" по умолчанию): картинка вставляется независимым от раскладки Ctrl+VK_V перед вашим текстом без лишних файлов на диске.',
+          tag: '0.6.4',
+        },
+        {
+          t: 'OpenCode V2 / OpenCode Go (opencode-go/muse-ember-1.1): очистка текста и режим agent_prompt, локальное обнаружение сервиса, быстрый путь для коротких фраз (opencode_min_words), голосовой триггер перезаписи и файл стиля до 16 КБ.',
+          tag: '0.6.4',
+        },
+        {
+          t: 'Профили OpenCode для отдельных приложений: все пять ключей opencode_* сохраняются и проверяются на уровне правил, плюс опциональный vision-анализ.',
+          tag: '0.6.9',
+        },
+        {
+          t: 'Внешний ASR VoiceStudio (external_asr_url, OpenAI-совместимый): заменяет локальный слот Whisper без дублирования 2+ ГБ весов, с маскированным Bearer-токеном, живой проверкой и безопасным удалением дублей.',
+          tag: '0.6.0',
+        },
+      ],
+    },
+    docs: { en: '/agents/', ru: '/ru/agents/' },
     wide: true,
   },
 ];
