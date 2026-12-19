@@ -3,7 +3,7 @@ title: Settings reference
 description: Every VibeForma setting by section — key, default, values and effect.
 ---
 
-This page lists the settings the 0.5.18 source and documentation name explicitly. A UI setting without a documented key still lives in `config.json`, but this page does not invent a key name for it.
+This page lists the settings the 0.6.6 source and documentation name explicitly. A UI setting without a documented key still lives in `config.json`, but this page does not invent a key name for it.
 
 Defaults are the values a fresh installation writes.
 
@@ -31,8 +31,9 @@ Defaults are the values a fresh installation writes.
 
 | Setting | Key | Default | Values | Effect |
 |---|---|---|---|---|
-| Dictation hotkey | `hotkey` | `Ctrl+Alt+Space` | a key combination | Starts and stops dictation. The only editable key. |
-| Other keys | — | fixed | — | `Esc`, `Ctrl+Enter`, `Shift+Insert`, `Ctrl+F`, `Ctrl+S`, `Delete`, `Ctrl+A` are fixed. |
+| Dictation hotkey | `hotkey` | `Ctrl+Alt+Space` | a key combination | Starts and stops dictation. |
+| Screenshot annotation hotkey | `annotate_hotkey` | empty | a key combination | Optional global toggle for 2-step screenshot & drawing dictation; empty leaves it on the HUD pencil button and tray menu. |
+| Other keys | — | fixed | — | `Esc`, `Ctrl+Enter`, `Shift+Insert`, `Ctrl+K`, `Ctrl+F`, `Ctrl+S`, `Delete`, `Ctrl+A` are fixed. |
 
 ## Model and language
 
@@ -42,7 +43,7 @@ The engine and its model are one block: the tab shows a Whisper list and a GigaA
 |---|---|---|---|---|
 | Dictation engine | `engine` | `whisper` | `whisper`, `gigaam` | The engine that dictates. `whisper` is the primary engine and the default. `gigaam` is the second engine — Russian and English on the v4 checkpoints, 21 languages on Multilingual-v2 — with the same switch in the tray's **Engine** submenu; the current engine is marked and an unavailable one names its reason. Dictation, files and the local HTTP API run on the active engine; history re-recognition uses it on a GigaAM-only install and Whisper where it is installed. |
 | GigaAM model | `gigaam_model` | `v4_rnnt` | `v4_rnnt`, `v4_ctc`, `multilingual_v2_rnnt` | `v4_rnnt` is more accurate, `v4_ctc` faster, and `multilingual_v2_rnnt` covers 21 languages; a failed switch rolls back to the previous name. The weights are 464 MB for a v4 checkpoint and 1.57 GB for Multilingual-v2, downloaded into `models\gigaam` with a progress window and Cancel; later loads are offline. One GigaAM model lives on disk. |
-| Model | `model` | `large-v3-turbo` | `large-v3`, `large-v3-turbo`, `medium`, `small`, or a path to a CT2 folder | The active Whisper model. A folder is loaded with `local_files_only`; a broken folder is refused instead of downloading another model. One Whisper model lives on disk, and the pair with GigaAM is at most two models in total. |
+| Model | `model` | `large-v3-turbo` | `large-v3`, `large-v3-turbo`, `medium`, `small`, or a path to a CT2 folder | The active Whisper model. A folder is loaded with `local_files_only`; a broken folder is refused instead of downloading another model. When `external_asr_url` is set, the Whisper slot stays unlocked and labeled `Whisper — VoiceStudio (127.0.0.1:3900)` even if local `model` is empty. One Whisper model lives on disk, and the pair with GigaAM is at most two models in total. |
 | Local model folders | `model_folders` | empty | up to 20 `{name, path}` records | CT2 folders listed in **Settings → Model & language**; paths are absolute. Validity is `model.bin` present, computed when the list is drawn. A folder is never a deletion target. |
 | Keep the previous model | `model_keep_old` | — | `true` / `false` | Leaves the old model on disk after a switch. Only downloaded models inside `models\` can be removed; an absolute path, a `..` step, another drive or a link leading outside is refused. |
 | Recognition language | `language` | chosen at first run | one of 26 codes under `whisper`, the checkpoint's set under `gigaam` | The exact language the model recognizes. No `auto`. Under `gigaam` the menu offers exactly the chosen checkpoint's languages (ru/en on v4, 21 on Multilingual-v2); a fixed language outside the set rolls back to `whisper` with a notice. |
@@ -98,18 +99,46 @@ The **Connection** tab groups the local HTTP API, MCP block, optional external A
 | File timeout | `external_asr_timeout_s` | `60` | 5–600 seconds | Request deadline for file transcription (`config.json`). |
 | Dictation timeout | `external_asr_dictation_timeout_s` | `20` | 3–120 seconds | Request deadline for live dictation (`config.json`). |
 
-### OpenCode V2 rewrite
+### Smart text cleanup via AI (OpenCode)
 
 | Setting | Key | Default | Values | Effect |
 |---|---|---|---|---|
-| Enable rewrite | `opencode_enabled` | `false` | `true` / `false` | Optional post-dictation cleanup via an already running loopback OpenCode V2 service (Hex-compatible). Never launches OpenCode; fails open to the original text on error, timeout or cancel. |
-| Model ID | `opencode_model` | empty | catalog model `id` | Empty uses the server default from `GET /api/model/default`. |
+| Enable rewrite | `opencode_enabled` | `false` | `true` / `false` | Optional post-dictation cleanup via an already running loopback OpenCode V2 service (Hex-compatible). Never launches OpenCode; fails open to the original text on error, timeout or cancel. Shows as a collapsed setup card when off. |
+| Model ID | `opencode_model` | empty | `provider/id` or bare `id` | Empty uses the server default from `GET /api/model/default`. Sent as `Model.Ref` (`{"providerID", "id"}`, e.g. `opencode-go/muse-ember-1.1`). Bare IDs resolve via `GET /api/model`, preferring `opencode-go`, then `openrouter`, then `opencode`. |
+| Mode | `opencode_mode` | `cleanup` | `cleanup`, `agent_prompt` | Cleanup fixes filler words and punctuation; `agent_prompt` shapes dictation into a concise prompt for AI coding agents. Overridable per app profile. |
+| Short-dictation bypass | `opencode_min_words` | `5` | integer (`0` = always) | Dictations shorter than this word count skip the OpenCode call to stay instant. `0` always rewrites. |
+| Voice rewrite command | `opencode_voice_rewrite` | `true` | `true` / `false` | Splits a trailing spoken command (e.g. `rewrite this ...` or Russian `перепиши это ...`) as a one-shot rewrite instruction, bypassing `opencode_min_words`. |
+| Style guide file | `opencode_style_file` | empty | `.md` / `.txt` path | Optional local writing-style guide appended to the prompt; capped at 16 KB (`MAX_STYLE_BYTES`) and fails open if missing or unreadable. |
 | Timeout | `opencode_timeout_s` | `8` | 1–30 seconds | Total deadline for discovery and generation. |
 | Send vocabulary | `opencode_send_vocabulary` | `true` | `true` / `false` | Includes dictionary targets and `hotwords` (up to 64 unique terms) as preferred spellings in the prompt. |
 | Custom instruction | `opencode_prompt` | empty | text | Replaces the built-in cleanup instruction when non-empty. |
 | State directory | `opencode_state_dir` | empty | folder path | Where `service.json` and `service-*.json` are read (`config.json`). Empty uses `$XDG_STATE_HOME/opencode` or `~/.local/state/opencode`. |
 
 Discovery accepts loopback `http://` registrations only, verifies `GET /api/info` with HTTP Basic auth (user `opencode`) and checks `pid` (and `version` when present); passwords and `Authorization` headers are never logged. Generation calls `POST /api/experimental/generate/text`, falls back to `/api/experimental/generate` and `/api/generate` only on an untagged HTTP 404 within the same deadline, and retries once on transient `Model not found` / `Model unavailable` errors. The **Check OpenCode** button verifies the running service and prints its version and default model ID.
+
+### Dictation with pointer & screenshot
+
+| Setting | Key | Default | Values | Effect |
+|---|---|---|---|---|
+| Hotkey | `annotate_hotkey` | empty | key combination | Optional global toggle to launch the 2-step screenshot & drawing capture; empty uses the HUD pencil button and tray menu. |
+| Output mode | `annotate_output` | `clipboard` | `clipboard`, `file` | `clipboard` copies the annotated image via Win32 `CF_DIB` and pastes it via `Ctrl+VK_V` ahead of your text with zero leftover files. `file` saves PNGs locally. |
+| Shots folder | `annotate_dir` | empty | folder path | Where PNG captures are written in `file` mode; empty uses the local `shots/` folder. |
+| Vision summary | `annotate_use_opencode_vision` | `false` | `true` / `false` | Off by default so clipboard mode pastes strictly the image and your text. When `true`, sends the image via OpenCode V2 session API (`opencode-go/muse-ember-1.1`) for a brief visual description. |
+| Max saved files | `annotate_max_files` | `50` | integer | Automatic count cap for PNG captures in `file` mode (`config.json`). |
+| Max file age | `annotate_max_age_days` | `7` | days | Automatic age pruning for PNG captures in `file` mode (`config.json`). |
+
+## Meetings
+
+The **Meetings** tab configures opt-in dual-stream call recording without a bot (microphone = **You**, WASAPI loopback = **Them**). Regular dictation always takes priority.
+
+| Setting | Key | Default | Values | Effect |
+|---|---|---|---|---|
+| Enable Meetings | `meetings_enabled` | `false` | `true` / `false` | Turns on the Meetings tab and HUD toggle. Shows as a collapsed setup card when off. |
+| Meetings folder | `meetings_dir` | empty | folder path | Local folder for saved transcripts and exports; empty uses `Documents\VibeForma\Meetings`. |
+| Retention policy | `meetings_retention` | `7d` | `24h`, `7d`, `30d`, `forever` | Expired meetings move to `_trash/` inside the meetings folder rather than disappearing abruptly. |
+| Keep raw audio | `meetings_save_audio` | `false` | `true` / `false` | Opt-in saving of raw `you.wav` and `them.wav` tracks alongside transcripts. |
+| Notes writer | `meetings_writer` | `local` | `local`, `opencode`, `off` | `local` builds heuristic chapters and summary offline; `opencode` uses your configured OpenCode V2 service; `off` skips note generation. |
+| Legacy LLM flag | `meetings_llm_enabled` | `false` | `true` / `false` | Legacy mirror kept in sync with `meetings_writer == "opencode"`. |
 
 ## System
 

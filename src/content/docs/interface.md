@@ -36,7 +36,7 @@ The panel shows:
 
 ## Panel actions
 
-The microphone button starts a recording without the hotkey. The recognized text stays in the panel, and these actions appear below it:
+The microphone button starts a recording without the hotkey. Beside it sits a crisp DPI-scaled vector pencil button (`tk.Canvas`, wider `W = 416` header so status text and hotkey never clip) to start 2-step screenshot & drawing dictation, plus a vector Meetings toggle button when Meetings mode is enabled. The recognized text stays in the panel, and these actions appear below it:
 
 | Action | What it does |
 |---|---|
@@ -91,6 +91,18 @@ A thin line runs from ice to cyan, and the overlay fades when the text appears.
 
 When a new release is found, a blue **Update** button appears on the panel. It uses the same update path as the tray and the settings.
 
+## Meetings HUD
+
+When **Meetings** is enabled (`meetings_enabled: true`), the vector icon in the Dictation HUD toggles a portrait floating **Meetings HUD** (`348×560`, borderless rounded topmost panel matching the Dictation HUD):
+
+- pill buttons, a slim dark scrollbar and auto-sized dual audio meters (**You** mic + **Them** WASAPI loopback);
+- meeting title input and saved meeting picker;
+- live transcript search with inline highlighting;
+- quick actions: **MD**, **SRT**, **Notes**, and **Folder**;
+- **Pause** / **Resume** cleanly releases the microphone so regular dictation can run unobstructed, and switching back to Dictation automatically pauses an active meeting recording.
+
+Regular dictation always keeps priority over meeting capture.
+
 ## The file progress strip
 
 A file or a folder batch adds a strip at the bottom of the panel. It shows the state, the current file name, its percent, a progress bar and — for a batch — the counter `N/M — P%` with the number of failed files. The strip stays for the whole queue, shows the error of one file while the batch continues, and hides a finished result after 8 seconds.
@@ -103,24 +115,25 @@ The tray icon is colored by service state. Its menu carries these items; conditi
 
 1. Settings
 2. Show panel
-3. **Transcribe file…**
-4. **Transcribe folder…**
-5. Cancel batch — while a batch runs
-6. Open result folder — after a finished file job
-7. Setup assistant
-8. Diagnostics
-9. Release notes — when an update is found
-10. Update to `<version>` — when an update is found
-11. Update later — when an update is found
-12. Pause / resume
-13. Input device
-14. Model
-15. Recognition language
-16. History
-17. Retranscribe last — asks for a prompt and puts the new text in the panel draft
-18. Undo last insertion
-19. Logs folder
-20. Exit
+3. **Dictate with screenshot...**
+4. **Transcribe file…**
+5. **Transcribe folder…**
+6. Cancel batch — while a batch runs
+7. Open result folder — after a finished file job
+8. Setup assistant
+9. Diagnostics
+10. Release notes — when an update is found
+11. Update to `<version>` — when an update is found
+12. Update later — when an update is found
+13. Pause / resume
+14. Input device
+15. Model
+16. Recognition language
+17. History
+18. Retranscribe last — asks for a prompt and puts the new text in the panel draft
+19. Undo last insertion
+20. Logs folder
+21. Exit
 
 The tray is the way back when the panel is hidden. A second launch does not start a second copy: it asks the running instance to show the panel.
 

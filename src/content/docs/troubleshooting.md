@@ -189,6 +189,26 @@ The actual port may not be 8787; read it from `location.json`.
 
 **Expected:** the service starts and `run.cmd --status` returns a fresh state.
 
+## VoiceStudio Whisper slot appears empty or disabled
+
+**Likely cause:** `external_asr_url` is not set yet, or the local `model` field is empty without an external ASR server.
+
+1. Open **Settings → Connection** → **External ASR (VoiceStudio)** (or click **Open Connection…** from the banner on **Settings → Model & language**).
+2. Click **Use VoiceStudio (127.0.0.1:3900)** and **Check connection**.
+3. Save with `Ctrl+S`.
+
+**Expected:** even when local `model` is empty, the Whisper slot unlocks and reads `Whisper — VoiceStudio (127.0.0.1:3900)`.
+
+## Dictation needs the microphone during a meeting
+
+**Likely cause:** an active dual-stream Meetings capture is holding the microphone.
+
+Use **Pause** in the Meetings HUD, or click the Dictation icon to switch back to the Dictation HUD — active recording pauses automatically and releases the microphone cleanly so dictation runs unobstructed. Click **Resume** afterward to continue into the same transcript.
+
+## Screenshot paste leaves no file or omits a visual description
+
+Both are intentional defaults since 0.6.4: `annotate_output` defaults to `"clipboard"` (Win32 `CF_DIB`, zero leftover PNG files), and `annotate_use_opencode_vision` defaults to `false`. Set `annotate_output: "file"` in `config.json` to save PNGs locally (auto-pruned at 50 files / 7 days), or enable **Describe screenshot via OpenCode** in **Settings → Connection** if you want a multimodal description added.
+
 ## Antivirus blocks the installer
 
 The build is unsigned, so antivirus and SmartScreen may warn. Verify the archive against `SHA256SUMS` and allow it only if you trust the source.

@@ -7,6 +7,81 @@ This page summarizes the user-facing changes in VibeForma releases. Release note
 
 VibeForma recognizes speech with two engines: **Whisper** — the primary engine and the default — and **GigaAM**, a second engine that works on the CPU: `v4_rnnt` and `v4_ctc` for Russian and English, and Multilingual-v2 for 21 languages. GigaAM arrived in 0.5.13, and every release since keeps both.
 
+## 0.6.6 — 19 December 2026
+
+### Added
+- **Live dual-stream Meetings capture (`app/meeting_capture.py`).** Records calls without a bot: microphone (`You`) and default output WASAPI loopback (`Them`) on a single monotonic clock using `config.find_input_device()` and `audio.capture_plans()`, energy-based utterance chunking, automatic loopback reconnect, and clean `pause()` / `resume()` so dictation always gets the microphone unobstructed.
+- **Portrait floating Meetings HUD (`app/meeting_hud.py`).** Borderless rounded topmost panel (`348×560`) matching the Dictation HUD with pill buttons, dark slim scrollbar, auto-sized dual audio meters, titled input, live segment search with highlighting, saved meeting picker, and `MD`/`SRT`/`Notes`/`Folder` actions. Toggle directly from the new vector icon in `app/hud.py`; switching back to Dictation auto-pauses active recording.
+- **Meetings Settings tab (`app/meetings_ui.py`).** Collapsed setup card when disabled, live start/stop, transcript viewer, Markdown/SRT/VTT exports, retention policy (`24h`/`7d`/`30d`/`forever` moving expired entries into `_trash/`), notes writer selector (`local`/`opencode`/`off`), and opt-in raw WAV recording (`meetings_save_audio`).
+- **Settings UX polish (`app/settings_window.py`).** Global `Ctrl+K` quick-jump bar with clickable hits, collapsed setup cards for disabled OpenCode and Meetings sections, and an **Output transform preview** (`dictionary → rules → snippets → cleanup → opencode`).
+
+### Fixed
+- **VoiceStudio Whisper slot selection.** Configuring `external_asr_url` keeps the Whisper engine slot enabled even when local `model` is empty, labels it `Whisper — VoiceStudio (127.0.0.1:3900)`, shares the `"external"` slot key with the dictation engine loader, and adds a status banner plus **Open Connection…** shortcut inside **Model & language**.
+- **Clipped Cyrillic button labels.** Switched **Copy AI setup** and adjacent buttons in **Connection** to content-based padding so localized Cyrillic labels do not clip against button edges.
+
+## 0.6.5 — 19 December 2026
+
+### Added
+- **Meetings core (`app/meetings.py`, `app/meeting_notes.py`, opt-in).** Headless dual-stream meeting store (`"you"` / `"them"`) with dictation priority, Markdown/SRT/VTT exports, `_trash/` retention policy (`24h`/`7d`/`30d`/`forever`), opt-in raw audio (`meetings_save_audio: false`), local heuristic chapters/summary, and optional OpenCode V2 writer hook.
+
+### Fixed
+- **English-only docs release check.** Removed Cyrillic example phrases from `CHANGELOG.md` and `README.md` so the release check passes cleanly.
+
+## 0.6.4 — 19 December 2026
+
+### Added
+- **Two-step multi-monitor screenshot & drawing workflow (`app/annotate.py`).** Step 1 opens a per-monitor selector across every display in native 1:1 resolution (Per-Monitor DPI v2); drag to crop a region or click to capture the whole monitor. Step 2 opens a focused drawing editor with freehand pen (`1`), highlight box (`2`), vector arrow (`3`), numbered points (`4`), 4 colors, `Ctrl+Z` undo, and clear.
+- **Direct Windows `CF_DIB` clipboard image paste.** New default `annotate_output: "clipboard"` copies the annotated image via Win32 `CF_DIB` and pastes it with layout-independent `Ctrl+VK_V` directly ahead of the transcribed text, leaving zero leftover files on disk. File mode (`annotate_output: "file"`) keeps automatic dual pruning (`annotate_max_files: 50`, `annotate_max_age_days: 7`).
+- **HUD vector pencil button (`app/hud.py`).** Crisp DPI-scaled `tk.Canvas` pencil icon next to the mic button with hover highlight, plus a wider header (`W = 416`) so the ready status and hotkey never clip.
+- **Four OpenCode V2 workflow upgrades (`app/opencode_client.py`).**
+  - Short-dictation fast path: `opencode_min_words: 5` (`0` = always rewrite).
+  - Voice rewrite trigger: `opencode_voice_rewrite: true` splits trailing commands (`rewrite this ...` and localized equivalents), bypassing `opencode_min_words`.
+  - Agent prompt mode: `opencode_mode` (`"cleanup"` | `"agent_prompt"`), overridable per app profile.
+  - Style guide file: `opencode_style_file`, bounded to 16 KB local `.md`/`.txt`.
+
+### Fixed
+- **Cross-thread Tkinter `pyimage` crash.** Opening the annotation editor from the panel, tray, or hotkey now routes to the HUD's main Tk thread as a modal `Toplevel` with explicit `master=root` on `ImageTk.PhotoImage`.
+- **Clean default annotation output.** `annotate_use_opencode_vision` now defaults to `false` so clipboard mode pastes strictly the screenshot and your text without extra latency or generated image descriptions.
+
+## 0.6.3 — 19 December 2026
+
+### Fixed
+- **Headless CI collection in `tests/test_annotate.py`.** Skips gracefully with `pytest.importorskip("PIL.Image")` when Pillow is absent on the minimal release test runner.
+
+## 0.6.2 — 19 December 2026
+
+### Added
+- **Pointer & screenshot annotation dictation (`app/annotate.py`).** Captures a screen region or numbered pointer markers onto a PNG (using Pillow), saves it locally with bounded retention, and builds a paste-ready prompt with window/process context and pixel coordinates. Wired into the tray menu (**Dictate with screenshot...**), optional global hotkey (`annotate_hotkey`), and **Connection** settings tab.
+- **OpenCode V2 vision analysis.** `app/opencode_client.py` adds `analyze_image()` and `describe_annotated_dictation()` via the session API (`POST /api/session` with `Model.Ref`, `POST /api/session/{id}/prompt` with `files[0].uri`, polled completion, and guaranteed `DELETE /api/session/{id}`), so multimodal models such as `opencode-go/muse-ember-1.1` can briefly describe the highlighted region.
+
+### Changed
+- **96× faster audio resampling (`app/audio.py`).** Replaced the dense `float64` `np.sinc()` matrix per call with a cached pure-NumPy `float32` FIR kernel for exact integer ratios (`48→16 kHz`: `1.73 ms` → `0.018 ms` per 32 ms frame, ~96.4× faster; `2.93 s` → `56 ms` per 30 s batch) and a chunked polyphase table for general rates (`44.1→16 kHz`: `2.34 s` → `203 ms`).
+- **OpenCode Go provider priority.** Bare model IDs resolved via `/api/model` now prefer `opencode-go` ahead of `openrouter` and `opencode`.
+
+## 0.6.1 — 19 December 2026
+
+### Fixed
+- **OpenCode V2 `Model.Ref` payload.** `app/opencode_client.py` now sends `{"providerID": ..., "id": ...}` (including nested slashes such as `openrouter/meta/muse-ember-1.1`) and resolves bare model IDs via `GET /api/model`, matching OpenCode `2.6.4`.
+- **Clearer smart-cleanup UI labels.** Renamed the OpenCode section in EN/RU locales to clarify that it sends only the recognized text to a model already configured in the running OpenCode service.
+- **Linux CI permissions in `test_opencode_client.py`.** Test registration files set `0o600` on POSIX to satisfy the owner-only security check on Ubuntu runners.
+
+## 0.6.0 — 19 December 2026
+
+### Added
+- **Pinned HTTP API channels (`/whisper/v1` and `/gigaam/v1`).** Alongside the shared `/v1` endpoint (which follows the active engine in Settings), the local listener publishes `/whisper/v1` and `/gigaam/v1` so external clients can target either engine explicitly without switching the global default.
+- **OpenCode V2 post-ASR rewriting (`app/opencode_client.py`).** Discovers an already running loopback OpenCode V2 service via `service.json`/`service-*.json` (Basic auth, `pid`/`version` check, never launches the CLI), reads `/api/model` and `/api/model/default`, and rewrites finished dictation via `/api/experimental/generate/text` with route fallback and fail-open safety (`opencode_enabled`, `opencode_model`, `opencode_prompt`, `opencode_timeout_s`, `opencode_state_dir`, `opencode_send_vocabulary`).
+- **External OpenAI-compatible ASR (`app/external_asr.py`, VoiceStudio preset).** Replaces the local Whisper engine slot when `external_asr_url` is set (for example `http://127.0.0.1:3900` for VoiceStudio), avoiding duplicate Whisper weights on disk and in VRAM. Probes `/engines` (with `/health` and `/v1/models` fallback) and uploads via `POST /v1/audio/transcriptions` (`whisper-1` alias by default).
+- **Installer `--external-asr-url` option.** `install.py` skips downloading local Whisper weights and writes `external_asr_url` directly into `config.json`.
+- **Connection tab UI.** Added **External ASR (VoiceStudio)** (masked Bearer token, preset button, live background probe, and health-gated confirmation dialog to remove local Whisper duplicates without touching GigaAM) and **OpenCode V2 rewrite** controls in Settings.
+
+### Changed
+- **Responsive settings window.** Wrapped the left navigation rail in a scrollable pane and added adaptive layout modes for short (`< 660 px`), narrow (`< 980 px`) and wide windows (capping form content at `860 px`), including the Connection tab.
+
+## 0.5.25 — 4 December 2026
+
+### Fixed
+- **A long continuous take keeps its text.** A chunk cut at the 30 s cap was 480256 samples — 256 samples over the model's window — causing the feature extractor to reject the short remainder and abort the chunk. The cap is now 937 frames (479744 samples), and any remainder at or below `n_fft` (320 samples) is dropped on its own while earlier windows keep their text.
+
 ## 0.5.24 — 3 December 2026
 
 ### Fixed

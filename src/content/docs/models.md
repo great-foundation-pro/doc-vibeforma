@@ -54,6 +54,8 @@ Configure it in **Settings → Connection** → **External ASR (VoiceStudio)**:
 
 Transcription uses `POST /v1/audio/transcriptions` (`multipart/form-data`) over HTTP only; no VoiceStudio code or weights are bundled. You can also set the URL during installation with `--external-asr-url` (see [Installation](/installation/)). To switch back to local Whisper, clear **Server URL**.
 
+When `external_asr_url` is set, the Whisper engine slot stays unlocked and labeled `Whisper — VoiceStudio (127.0.0.1:3900)` even if local `model` is empty, sharing the `"external"` slot key with the dictation loader. **Settings → Model & language** shows a status banner with an **Open Connection…** button that jumps straight to the External ASR settings.
+
 ## How to choose
 
 - **For dictation in most languages, choose Whisper.** It is the primary engine and the default; `large-v3-turbo` is the model to start with.

@@ -1,16 +1,16 @@
 ---
 title: Settings
-description: The ten sections of the VibeForma settings window, how changes are applied, and what Reset keeps.
+description: The eleven sections of the VibeForma settings window, how changes are applied, and what Reset keeps.
 ---
 
-The settings window has a sidebar with ten sections. Each section has a heading and a one-line description; switches are used for on/off options, and the Save/Cancel footer stays pinned to the bottom.
+The settings window has a sidebar with eleven sections. Each section has a heading and a one-line description; switches are used for on/off options, and the Save/Cancel footer stays pinned to the bottom.
 
 Open it from the tray menu or from the panel. Changes apply to the running service without a restart.
 
 ![The Recording tab of the settings window.](../../assets/docs/app/settings-record-en.png)
 
 *Settings → Recording: pauses, streaming, the phrase limit and sound.*
-## The ten sections
+## The eleven sections
 
 ### 1. Recording
 
@@ -42,7 +42,7 @@ The engine and its model are one block: the tab shows a Whisper list and a GigaA
 
 - the dictation engine — **Whisper** (the default and the primary engine) or **GigaAM** (`engine`); the current one is marked, an unavailable one names the reason, and the switch runs in the background. For Russian dictation GigaAM is the second engine to try: it is made for Russian and English, and Multilingual-v2 adds 21 languages; dictation, files and the local API all run on the active engine;
 - the GigaAM model — `v4_rnnt` (more accurate), `v4_ctc` (faster) or `multilingual_v2_rnnt` (21 languages) (`gigaam_model`); a failed switch rolls back to the previous name and names the reason — a download failure with its own notice — and the model that was working stays in place;
-- the recognition model: `large-v3`, `large-v3-turbo`, `medium`, `small` — or a path to a converted CT2 folder;
+- the recognition model: `large-v3`, `large-v3-turbo`, `medium`, `small` — or a path to a converted CT2 folder; when `external_asr_url` is configured, the Whisper slot stays unlocked and labeled `Whisper — VoiceStudio (127.0.0.1:3900)` even with an empty local `model`, accompanied by a status banner and an **Open Connection…** jump button;
 - local model folders — a list of CT2 folders with their name, path and validity, **Add folder**, **Use**, **Remove from the list** (the record only, never the files) and **Return to the built-in**; the list is `model_folders`, up to 20, and the current folder is marked;
 - the recognition language: one of 26 codes on Whisper, fixed, no automatic detection; a hint names a likely other language when the pinned one looks wrong; under GigaAM the menu offers exactly the chosen checkpoint's set, and a fixed language outside it rolls back to Whisper with a notice;
 - personal terms (`hotwords`) that go into every 30-second recognition window;
@@ -74,9 +74,13 @@ The panel's transparency (`hud_alpha`), automatic growth (`hud_autogrow`), wheth
 
 ### 9. Connection
 
-The local HTTP API switch and port, the common `/v1` and pinned `/whisper/v1` and `/gigaam/v1` addresses, the MCP launcher and copy buttons, **External ASR (VoiceStudio)** (`external_asr_url`, token, model alias, connection check and safe local Whisper duplicate removal), and **OpenCode V2 rewrite** (`opencode_enabled`, model ID, timeout, vocabulary toggle, custom prompt and connection check). Details: [Local API](/local-api/), [Models and languages](/models/) and [Settings reference](/settings-reference/).
+The local HTTP API switch and port, the common `/v1` and pinned `/whisper/v1` and `/gigaam/v1` addresses, the MCP launcher and copy buttons (using content-based padding so Cyrillic labels do not clip), **External ASR (VoiceStudio)** (`external_asr_url`, token, model alias, connection check and safe local Whisper duplicate removal), **Smart text cleanup via AI (OpenCode)** (shown as a collapsed setup card when disabled, with `opencode_enabled`, `opencode_model`, `opencode_mode`, `opencode_min_words`, `opencode_voice_rewrite`, `opencode_style_file`, timeout, vocabulary toggle, custom prompt and connection check), **Dictation with pointer & screenshot** (`annotate_hotkey`, `annotate_use_opencode_vision`, `annotate_dir`), and the **Output transform preview** (`dictionary → rules → snippets → cleanup → opencode`) to test a sample phrase without recording audio. Details: [Local API](/local-api/), [Models and languages](/models/) and [Settings reference](/settings-reference/).
 
-### 10. System
+### 10. Meetings
+
+Opt-in dual-stream call recording without a bot (shown as a collapsed setup card when disabled). Captures your microphone (**You**) and system audio via WASAPI loopback (**Them**), displays live start/stop controls and a transcript viewer, exports Markdown/SRT/VTT, configures retention (`24h`/`7d`/`30d`/`forever` moving expired meetings to `_trash/`), selects the notes writer (`local`/`opencode`/`off`), and offers opt-in raw WAV recording (`meetings_save_audio`). Regular dictation always takes priority.
+
+### 11. System
 
 Autostart, update checks and their interval, the manual **Check now** action, the logs folder, diagnostics, and the application version. The microphone row sits on the Recording tab, and the local API block moved to Connection.
 
@@ -91,11 +95,14 @@ Some options in this release have no control in the window yet. They are read fr
 | `text_cleanup` | `false` | Converts numbers and dates, removes filler words and fixes capitalization |
 | `history_audio` | `false` | Keeps a WAV of each dictation and enables **Retranscribe last** and per-entry re-recognition |
 | `actions` | empty | Spoken phrases that run a command, switch the model or start an agent |
+| `annotate_output` | `"clipboard"` | `"clipboard"` pastes the annotated image via Win32 `CF_DIB` with zero leftover files; `"file"` saves PNGs with dual pruning (`annotate_max_files: 50`, `annotate_max_age_days: 7`) |
+| `opencode_state_dir` | empty | Custom folder for OpenCode `service.json` discovery |
 
 ## Window behavior
 
 | Behavior | Detail |
 |---|---|
+| Quick jump | `Ctrl+K` opens the global quick-jump bar with clickable hits across all tabs and settings |
 | Search | `Ctrl+F` focuses the search field |
 | Save | `Ctrl+S` saves without closing the window; confirmation appears in place |
 | Close | `Esc` closes the window |

@@ -13,6 +13,7 @@ This is the complete list of keys the application listens to. Only the dictation
 | Key | Action | Editable |
 |---|---|---|
 | `Ctrl+Alt+Space` | Start or stop dictation. In hold-to-talk mode, hold while speaking. | Yes |
+| `annotate_hotkey` (empty by default) | Optional toggle to start 2-step screenshot & drawing dictation. | Yes |
 | `Esc` | Cancel the phrase in flight — recording or panel draft. Active only while a dictation is running. | No |
 
 The default dictation hotkey can be replaced with another combination. Modifiers alone are not accepted. A combination that Windows or another application has reserved produces a warning, but the choice is not silently blocked.
@@ -32,11 +33,22 @@ The default dictation hotkey can be replaced with another combination. Modifiers
 
 | Key | Action |
 |---|---|
+| `Ctrl+K` | Open the quick-jump bar with clickable hits across all tabs and settings |
 | `Ctrl+F` | Focus the search field |
 | `Ctrl+S` | Save settings without closing the window; confirmation appears in place |
 | `Esc` | Close the window |
 | `Delete` | Delete the selected history rows |
 | `Ctrl+A` | Select all history rows |
+
+## Screenshot annotation editor
+
+| Key | Action |
+|---|---|
+| `1` | Freehand pen |
+| `2` | Highlight box |
+| `3` | Vector arrow |
+| `4` | Numbered pointer markers |
+| `Ctrl+Z` | Undo the last drawing stroke or marker |
 
 The **Reset** button restores default settings but keeps the model, the dictionary and the history.
 
@@ -60,6 +72,6 @@ VibeForma does not reserve `Ctrl+F`, `Ctrl+S`, `Ctrl+A`, `Ctrl+V` or `Delete` sy
 ## Where to go next
 
 - [Dictation](/dictation/) — modes and insertion behavior.
-- [Settings](/settings/) — the nine sections.
+- [Settings](/settings/) — the eleven sections.
 - [History](/history/) — the table and its filters.
 - [Panel, tray and autostart](/interface/) — the tray menu.

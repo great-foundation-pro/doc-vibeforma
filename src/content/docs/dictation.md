@@ -44,7 +44,7 @@ The preset is read when the final pass starts, so a saved change applies to the 
 
 ## What happens while you speak
 
-- The microphone is captured at 16 kHz mono internally; the capture path follows the device format and resamples when needed.
+- The microphone is captured at 16 kHz mono internally; the capture path follows the device format and converts rates with a pure-NumPy cached FIR/polyphase `audio.Resampler` (~96.4× faster per 32 ms `48→16 kHz` frame: `1.73 ms` → `0.018 ms`).
 - Voice activity detection (VAD) uses 512-sample frames — 32 ms each.
 - Partial transcriptions are streamed to the panel about every 1.5 seconds (`partial_every_s`).
 - The panel shows the microphone level and a VAD indicator, so you can see whether the app hears you.
@@ -67,6 +67,26 @@ Text cleanup is opt-in (`text_cleanup`, off by default). When on, it runs after 
 - protected fragments stay byte for byte: `snake_case`, `camelCase`, dotted paths, URLs, e-mail addresses, Windows paths and text in backticks.
 
 Punctuation is not rewritten: it still comes from the active engine. A small single numeral outside a recognized phrase may stay as words ("пять рублей"), and there is no settings tab yet — the key lives in `config.json`.
+
+## Smart cleanup & voice rewrite (OpenCode V2)
+
+Opt-in (`opencode_enabled: false` by default). Sends only the recognized text to a model already configured in your running loopback OpenCode V2 service (never launches OpenCode; fails open on error or timeout). Bare model IDs prefer the OpenCode Go subscription (`opencode-go`, e.g. `opencode-go/muse-ember-1.1`) ahead of `openrouter` and `opencode`:
+
+- **Short dictations stay instant** (`opencode_min_words: 5`; `0` always rewrites).
+- **Voice rewrite command** (`opencode_voice_rewrite: true`): a trailing instruction such as `rewrite this ...` or Russian `перепиши это ...` splits off as a one-shot rewrite directive and bypasses `opencode_min_words`.
+- **Agent prompt mode** (`opencode_mode: "agent_prompt"` vs `"cleanup"`): shapes dictation into a concise coding-agent prompt; overridable per app profile.
+- **Style guide file** (`opencode_style_file`): appends a local `.md` / `.txt` writing guide (capped at 16 KB).
+
+You can test the full chain (`dictionary → rules → snippets → cleanup → opencode`) without recording audio using the **Output transform preview** in **Settings → Connection**.
+
+## Screenshot & drawing dictation
+
+Launch a 2-step multi-monitor annotation capture from the **vector pencil icon** in the HUD, the tray menu (**Dictate with screenshot...**), or the optional global `annotate_hotkey`:
+
+1. **Select a monitor or region** — native 1:1 resolution across every display (Per-Monitor DPI v2); drag to crop a region or click to capture the whole monitor.
+2. **Draw & dictate** — mark the shot with freehand pen (`1`), highlight box (`2`), vector arrow (`3`), or numbered points (`4`), 4 colors, `Ctrl+Z` undo, and clear.
+
+By default (`annotate_output: "clipboard"`), the annotated image is placed on the clipboard as a Windows `CF_DIB` bitmap and pasted via layout-independent `Ctrl+VK_V` directly ahead of your transcribed text — leaving **zero leftover files** on disk. `annotate_use_opencode_vision` defaults to `false` so nothing extra is appended unless you opt into vision descriptions via OpenCode V2. Setting `annotate_output: "file"` saves PNGs locally with automatic dual pruning (`annotate_max_files: 50`, `annotate_max_age_days: 7`).
 
 ## Voice actions
 
