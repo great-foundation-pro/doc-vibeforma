@@ -2,7 +2,7 @@
 
 > Local voice dictation for Windows. Press a hotkey, speak, and the text appears where the cursor is.
 
-Version: 0.6.6. Documentation languages: English and Russian.
+Version: 0.6.7. Documentation languages: English and Russian.
 
 ## Documentation
 

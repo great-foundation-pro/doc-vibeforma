@@ -200,6 +200,20 @@ curl -s -X POST http://127.0.0.1:8787/v1/audio/transcriptions \
   -F "response_format=srt"
 ```
 
+## Meetings MCP tools (read-only, offline)
+
+Since 0.6.7, the bundled MCP server (`app/vibeforma/mcp_server.py`) exposes five read-only offline tools for querying saved meetings directly without calling the HTTP listener:
+
+| Tool | What it does |
+|---|---|
+| `vibeforma_meetings_list` | Lists saved meetings |
+| `vibeforma_meeting_search` | Runs full-text search across saved meeting transcripts (`app/meeting_search.py`) |
+| `vibeforma_meeting_transcript` | Reads a meeting transcript with cursor pagination and speaker filter (`you`, `them`, `all`) |
+| `vibeforma_meeting_notes` | Returns the saved notes for a meeting |
+| `vibeforma_meeting_chapters` | Returns the chapters for a meeting |
+
+For shell and script access to the same read-only meetings store, see `app/meetings_cli.py` on [Command line](/cli/).
+
 ## What the API does not do
 
 - It does not accept audio from another machine.

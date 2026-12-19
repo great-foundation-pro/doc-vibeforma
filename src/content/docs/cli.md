@@ -135,6 +135,34 @@ This is the fastest way to prove that recognition works on a machine, independen
 
 `--toggle`, `--cancel`, `--status`, `--transcribe` and `--transcribe-folder` require a running service. Without one they return 1. While the model is loading, a file call answers `the model is loading` and exits 1; retry later.
 
+## Meetings CLI (read-only, offline)
+
+Since 0.6.7, `app/meetings_cli.py` provides a standalone, read-only CLI for saved meetings. It reads directly from disk without requiring the running desktop service.
+
+```powershell
+python app/meetings_cli.py list
+python app/meetings_cli.py show <id>
+python app/meetings_cli.py chapters <id>
+python app/meetings_cli.py search <query>
+python app/meetings_cli.py export <id> --format md|srt|vtt
+```
+
+| Command | What it does |
+|---|---|
+| `list` | Lists saved meetings |
+| `show <id>` | Prints details and transcript for a meeting |
+| `chapters <id>` | Shows chapters for a meeting |
+| `search <query>` | Runs full-text search across saved meetings (`app/meeting_search.py`) |
+| `export <id> --format md\|srt\|vtt` | Exports a meeting transcript as Markdown, SRT, or VTT |
+
+| Option | Meaning |
+|---|---|
+| `--json` | Machine-readable JSON output |
+| `--since` / `--from` / `--to` | Filter by date/time range |
+| `--dir <path>` | Override the meetings folder |
+
+Meetings CLI exit codes are `0`, `2`, and `3` (distinct from the service CLI exit codes above).
+
 ## The hook command
 
 `hook_command` sends the recognized text to your own command:

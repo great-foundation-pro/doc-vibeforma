@@ -103,6 +103,8 @@ When **Meetings** is enabled (`meetings_enabled: true`), the vector icon in the 
 
 Regular dictation always keeps priority over meeting capture.
 
+Saved meetings can also be searched and exported offline via the standalone read-only CLI (`app/meetings_cli.py`, see [Command line](/cli/)) and queried through five read-only offline Meetings MCP tools (`app/vibeforma/mcp_server.py`, see [Local API](/local-api/)).
+
 ## The file progress strip
 
 A file or a folder batch adds a strip at the bottom of the panel. It shows the state, the current file name, its percent, a progress bar and — for a batch — the counter `N/M — P%` with the number of failed files. The strip stays for the whole queue, shows the error of one file while the batch continues, and hides a finished result after 8 seconds.

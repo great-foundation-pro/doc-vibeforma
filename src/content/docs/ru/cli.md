@@ -135,6 +135,34 @@ description: Командная строка VibeForma — toggle, cancel, statu
 
 `--toggle`, `--cancel`, `--status`, `--transcribe` и `--transcribe-folder` требуют работающего сервиса. Без него они возвращают 1. Пока модель загружается, файловый вызов отвечает `the model is loading` и выходит с кодом 1; повторите позже.
 
+## CLI для встреч (только чтение, офлайн)
+
+С версии 0.6.7 `app/meetings_cli.py` предоставляет автономную утилиту командной строки только для чтения сохранённых встреч. Она читает данные напрямую с диска и не требует запущенного сервиса.
+
+```powershell
+python app/meetings_cli.py list
+python app/meetings_cli.py show <id>
+python app/meetings_cli.py chapters <id>
+python app/meetings_cli.py search <query>
+python app/meetings_cli.py export <id> --format md|srt|vtt
+```
+
+| Команда | Что делает |
+|---|---|
+| `list` | Показывает список сохранённых встреч |
+| `show <id>` | Выводит данные и расшифровку встречи |
+| `chapters <id>` | Показывает главы встречи |
+| `search <query>` | Выполняет полнотекстовый поиск по сохранённым встречам (`app/meeting_search.py`) |
+| `export <id> --format md\|srt\|vtt` | Экспортирует расшифровку встречи в Markdown, SRT или VTT |
+
+| Опция | Значение |
+|---|---|
+| `--json` | Машиночитаемый вывод в формате JSON |
+| `--since` / `--from` / `--to` | Фильтр по дате и диапазону времени |
+| `--dir <path>` | Указать другую папку встреч |
+
+Коды возврата CLI для встреч: `0`, `2` и `3` (отдельно от кодов возврата CLI сервиса выше).
+
 ## Команда хука
 
 `hook_command` отправляет распознанный текст вашей команде:

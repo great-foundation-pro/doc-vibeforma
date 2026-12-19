@@ -7,6 +7,16 @@ This page summarizes the user-facing changes in VibeForma releases. Release note
 
 VibeForma recognizes speech with two engines: **Whisper** — the primary engine and the default — and **GigaAM**, a second engine that works on the CPU: `v4_rnnt` and `v4_ctc` for Russian and English, and Multilingual-v2 for 21 languages. GigaAM arrived in 0.5.13, and every release since keeps both.
 
+## 0.6.7 — 19 December 2026
+
+### Added
+- **Meetings full-text search (`app/meeting_search.py`).** Search across saved meeting transcripts offline without launching the desktop app or loading a speech model.
+- **Standalone read-only Meetings CLI (`app/meetings_cli.py`).** Inspect and export saved meetings directly from disk with `python app/meetings_cli.py list | show <id> | chapters <id> | search <query> | export <id> --format md|srt|vtt`, supporting `--json`, `--since`, `--from`, `--to`, and `--dir`, with exit codes `0`, `2`, and `3`.
+- **Five read-only offline Meetings MCP tools (`app/vibeforma/mcp_server.py`).** Exposes `vibeforma_meetings_list`, `vibeforma_meeting_search`, `vibeforma_meeting_transcript` (cursor-paginated with speaker filter `you` / `them` / `all`), `vibeforma_meeting_notes`, and `vibeforma_meeting_chapters`.
+
+### Fixed
+- **CI fixes.** Resolved continuous integration issues so automated checks on `main` and `v0.6.7` pass cleanly.
+
 ## 0.6.6 — 19 December 2026
 
 ### Added
