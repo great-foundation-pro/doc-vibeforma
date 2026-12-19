@@ -38,6 +38,14 @@ The panel shows:
 
 The microphone button starts a recording without the hotkey. Beside it sits a crisp DPI-scaled vector pencil button (`tk.Canvas`, wider `W = 416` header so status text and hotkey never clip) to start 2-step screenshot & drawing dictation, plus a vector Meetings toggle button when Meetings mode is enabled. The recognized text stays in the panel, and these actions appear below it:
 
+![Portrait Meetings HUD showing dual You and Them level meters, title input, pause/stop pills, live transcript search, and export actions.](../../assets/docs/app/meeting-hud-en.png)
+
+*Portrait Meetings HUD (`348×560`): switch directly from the dictation bar to record calls without a bot.*
+
+![Screenshot and drawing editor with pen, highlight box, vector arrow, numbered points, colors, undo, and Done button.](../../assets/docs/app/annotate-editor-en.png)
+
+*Two-step screenshot & drawing editor: circle an area, speak your note, and paste directly via Windows `CF_DIB` clipboard.*
+
 | Action | What it does |
 |---|---|
 | **Edit** | Opens the draft for correction. |
