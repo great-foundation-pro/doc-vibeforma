@@ -7,6 +7,24 @@ This page summarizes the user-facing changes in VibeForma releases. Release note
 
 VibeForma recognizes speech with two engines: **Whisper** — the primary engine and the default — and **GigaAM**, a second engine that works on the CPU: `v4_rnnt` and `v4_ctc` for Russian and English, and Multilingual-v2 for 21 languages. GigaAM arrived in 0.5.13, and every release since keeps both.
 
+## 0.7.2 — 20 December 2026
+
+Dark-card Settings redesign with the colorful particle-orbital brand mark, two independent hoverable engine switcher cards with a green `ACT` badge, a compact single-row 3-column animated telemetry strip (`CPU` | `RAM` | `GPU` + VRAM), hidden redundant "up to date" banner, freely draggable screenshot annotation editor, Russian annotation localization fix, and corrected default VoiceStudio URL in the installer.
+
+### Added
+- **Shared dark-card theme & official brand mark (`app/ui_theme.py`, `app/assets/brand-mark.png`).** Unified palette, cards, buttons, entries, navigation icons, and colorful particle-orbital logo with localized EN/RU tagline across Settings and companion views.
+- **Dual engine switcher cards with active badge (`app/settings_window.py`).** Two independent hoverable header cards (`GigaAM` and `Whisper` / `VoiceStudio` showing model and `host:port`) replace the boxed toggle, highlighting the active engine with a green `ACT` / `AKT` badge and dropping the redundant caption above.
+- **Live single-row system telemetry strip (`app/sys_metrics.py`, `app/settings_window.py`).** Compact 3-column `CPU` | `RAM` | `GPU` (+ VRAM) strip on the System tab with cached CPU brand name, thread count, 28-sample sparklines, smooth ~16 fps easing, and thread-safe polling (`GetSystemTimes`, `GlobalMemoryStatusEx`, optional `nvidia-smi` with `shell=False` and `CREATE_NO_WINDOW`).
+
+### Changed
+- **Redesigned Settings tabs & compact header (`app/settings_window.py`, `app/stats_ui.py`, `app/commands_ui.py`, `app/snippets_ui.py`, `app/meetings_ui.py`, `app/help_links.py`).** All 12 tabs and the local privacy card fit cleanly without scrolling; Statistics uses 4 deep KPI cards and a pill range switcher; `?` help buttons gain bordered hover styling; header Docs pill is localized (`Docs ↗` / `Справка ↗`); narrow checkbox labels wrap cleanly.
+- **Hide redundant "up to date" banner (`app/update_control.py`).** Collapses the full-width status bar when already on the latest version while keeping internal status text intact.
+- **Freely draggable screenshot annotation editor (`app/annotate.py`).** Drag the frameless editor across monitors using empty top toolbar space or the bottom shortcut bar (`fleur` cursor).
+
+### Fixed
+- **Russian localization in screenshot annotation (`app/hud.py`, `app/vibeforma/service.py`).** Passed `tr` into `run_interactive_overlay` so Russian UI displays Russian `annotate.*` labels.
+- **Default VoiceStudio URL in installer (`install_env.py`).** Corrected `DEFAULT_VOICESTUDIO_URL` from `http://127.0.0.1:8000/v1` to `http://127.0.0.1:3900` to match `app/external_asr.py` and documentation.
+
 ## 0.7.1 — 20 December 2026
 
 Redesigned installer wizard and first-run onboarding: dark card model picker with live download-size badges, VoiceStudio preset (`external_asr_url`), user-scope `vibeforma` PATH option, quiet `[i/N]` console progress, `winget` hint on missing Python, and a streamlined 3-segment onboarding flow.
