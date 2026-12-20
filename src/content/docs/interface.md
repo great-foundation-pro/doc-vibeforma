@@ -12,6 +12,10 @@ VibeForma has a small monitoring panel, a tray icon and an optional autostart en
 ![The Appearance tab with panel opacity, autogrow and privacy options.](../../assets/docs/app/settings-look-en.png)
 
 *Settings → Appearance: transparency, growth and privacy.*
+
+![The Voice commands tab in the grouped Settings sidebar with All, Local, OpenCode and Custom filters, format presets, and the custom voice actions editor.](../../assets/docs/app/settings-commands-en.png)
+
+*Settings → Voice commands: grouped sidebar, 1:1 EN/RU triggers and custom actions editor.*
 ## The monitoring panel
 
 The panel shows:
@@ -42,9 +46,9 @@ The microphone button starts a recording without the hotkey. Beside it sits a cr
 
 *Portrait Meetings HUD (`348×560`): switch directly from the dictation bar to record calls without a bot.*
 
-![Screenshot and drawing editor with pen, highlight box, vector arrow, numbered points, colors, undo, and Done button.](../../assets/docs/app/annotate-editor-en.png)
+![Screenshot and drawing editor with pen, highlight box, vector arrow, numbered points, colors, 2/4/7 px stroke widths, undo, and Done button.](../../assets/docs/app/annotate-editor-en.png)
 
-*Two-step screenshot & drawing editor: circle an area, speak your note, and paste directly via Windows `CF_DIB` clipboard.*
+*Two-step screenshot & drawing editor: one-click window capture (or drag for a region), rounded pill toolbar with 2/4/7 px stroke widths, speak your note, and paste directly via Windows `CF_DIB` clipboard.*
 
 | Action | What it does |
 |---|---|
@@ -103,7 +107,7 @@ When a new release is found, a blue **Update** button appears on the panel. It u
 
 When **Meetings** is enabled (`meetings_enabled: true`), the vector icon in the Dictation HUD toggles a portrait floating **Meetings HUD** (`348×560`, borderless rounded topmost panel matching the Dictation HUD):
 
-- pill buttons, a slim dark scrollbar and auto-sized dual audio meters (**You** mic + **Them** WASAPI loopback);
+- `Segoe UI` transcript font, a slimmer `5 px` dark scrollbar, brighter labels, bordered pill buttons, an inline `?` help button, and auto-sized dual audio meters (**You** mic + **Them** WASAPI loopback);
 - meeting title input and saved meeting picker;
 - live transcript search with inline highlighting;
 - quick actions: **MD**, **SRT**, **Notes**, and **Folder**;
