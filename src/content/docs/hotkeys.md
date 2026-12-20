@@ -8,6 +8,8 @@ This is the complete list of keys the application listens to. Only the dictation
 ![The Hotkeys tab listing the dictation hotkey and the fixed shortcuts.](../../assets/docs/app/settings-keys-en.png)
 
 *Settings → Hotkeys: the one editable hotkey and the fixed keys.*
+<a id="dictation"></a>
+
 ## Global keys
 
 | Key | Action | Editable |
@@ -17,6 +19,9 @@ This is the complete list of keys the application listens to. Only the dictation
 | `Esc` | Cancel the phrase in flight — recording or panel draft. Active only while a dictation is running. | No |
 
 The default dictation hotkey can be replaced with another combination. Modifiers alone are not accepted. A combination that Windows or another application has reserved produces a warning, but the choice is not silently blocked.
+
+<a id="panel"></a>
+<a id="paste"></a>
 
 ## Insertion keys
 
@@ -28,6 +33,9 @@ The default dictation hotkey can be replaced with another combination. Modifiers
 | `Ctrl+Z` | Undo the last insertion | Within 30 seconds and in the same window; sent by the app to the target window |
 
 `Ctrl+Z` is not a global shortcut of VibeForma. The application sends the undo keystroke to the window that received the text, using the virtual key `VK_Z`, so it works with any keyboard layout.
+
+<a id="settings"></a>
+<a id="history"></a>
 
 ## Settings window
 

@@ -9,6 +9,8 @@ VibeForma has two speech engines. Whisper is the primary engine and the default;
 
 *Settings → Model & language: one model per engine and the exact recognition language.*
 
+<a id="engine"></a>
+
 ## Two engines
 
 | Engine | Models | Languages | Role |
@@ -17,6 +19,8 @@ VibeForma has two speech engines. Whisper is the primary engine and the default;
 | Whisper | `large-v3-turbo` (default), `large-v3`, `medium`, `small` | about 99 | The primary engine and the default for dictation; files, history re-recognition and the local API also use it where it is installed. |
 
 Choose the engine in **Settings → Model & language** → **Dictation engine** or in the tray's **Engine** submenu. The switch applies without a restart. The recognition menu follows the chosen GigaAM checkpoint; a language outside its set rolls dictation back to Whisper with a notice. Dictation, files and the local HTTP API run on the active engine and its model.
+
+<a id="gigaam"></a>
 
 ## GigaAM models
 
@@ -67,6 +71,9 @@ When `external_asr_url` is set, the Whisper engine slot stays unlocked and label
 
 Quality also depends on the microphone, the room and the language. A larger model does not fix a bad input signal.
 
+<a id="manager"></a>
+<a id="others"></a>
+
 ## Switching a model
 
 The model can be changed in **Settings → Model & language** or from the tray. No restart is required.
@@ -84,6 +91,8 @@ If the download or load fails, the previous model is restored. If a dictation is
 
 `model_keep_old` controls whether the previous model stays on disk. Keeping it makes switching back fast at the cost of disk space. When the option is off, only a downloaded model inside `models\` can be removed: an absolute path, a `..` step, another drive or a link leading outside is refused, so a folder you added is never a deletion target.
 
+<a id="updates"></a>
+
 ## Model updates
 
 Since 0.5.5 a background check every 24 hours (`model_update_interval_h`, `model_update_check` turns it off) compares your downloaded catalog models with Hugging Face. When a newer revision exists, **Settings → Model & language** offers it with **Update** and **Not now** buttons and one tray notification; a manual **Check model updates** button runs the check on demand. A declined revision is not offered again, even after a restart.
@@ -91,6 +100,8 @@ Since 0.5.5 a background check every 24 hours (`model_update_interval_h`, `model
 The update runs only on your click, one model at a time, and only while the service is idle with no file queue — otherwise a clear "wait for the current cycle" refusal. The new revision is downloaded into a temporary folder, validated by the same gate any model passes, and swapped in. The previous revision is **kept on disk** as `previous-<model>-<revision>` beside the model folder: delete it to reclaim the space, or swap the folder names to go back without re-downloading. Any download, validation or load failure restores the previous folder and the working model. With no network, dictation is unaffected — the check just stays silent.
 
 `model_folders` folders are never checked or updated. A model living only in the shared Hugging Face cache is copied into `models\` first, and the cache itself is never removed.
+
+<a id="local"></a>
 
 ## Local model folders
 
@@ -125,6 +136,8 @@ That order makes a reinstall work offline when the model is already present. A f
 | CPU | int8 | No usable CUDA, or `-Cpu` was passed |
 
 CUDA wheels are installed only for the CUDA profile. If `config.json` says `cuda` but the machine has no usable CUDA, VibeForma corrects the configuration instead of failing every dictation.
+
+<a id="language"></a>
 
 ## Languages
 

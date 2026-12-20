@@ -7,6 +7,13 @@ This page lists the settings the 0.6.9 source and documentation name explicitly.
 
 Defaults are the values a fresh installation writes.
 
+<a id="recording"></a>
+<a id="record-source"></a>
+<a id="record-folder"></a>
+<a id="record-quality"></a>
+<a id="record-pauses"></a>
+<a id="record-sound"></a>
+
 ## Recording
 
 | Setting | Key | Default | Values | Effect |
@@ -64,6 +71,7 @@ The engine and its model are one block: the tab shows a Whisper list and a GigaA
 | Setting | Key | Default | Values | Effect |
 |---|---|---|---|---|
 | Cleanup | `text_cleanup` | `false` | `true` / `false` | Converts numbers and dates to digits for Russian and English (wetext), removes filler words and fixes capitalization. Punctuation stays with Whisper; protected fragments (`snake_case`, `camelCase`, paths, URLs, e-mail, backticks) stay byte for byte. No settings tab yet. |
+| <a id="record-text-rules"></a>Text rules | `text_rules` | `false` | `true` / `false` | Deterministic offline rules applied after recognition (no model, no network): spoken backtrack corrections and spoken numbered lists. Independent of snippets. |
 
 ## History
 
@@ -89,6 +97,8 @@ Statistics have no settings. They count dictations, words, characters and second
 
 The **Connection** tab groups the local HTTP API, MCP block, optional external ASR server, and optional OpenCode V2 post-ASR rewrite. See [Local API](/local-api/) for the `/v1`, `/whisper/v1` and `/gigaam/v1` endpoints.
 
+<a id="external-asr"></a>
+
 ### External ASR (VoiceStudio)
 
 | Setting | Key | Default | Values | Effect |
@@ -98,6 +108,8 @@ The **Connection** tab groups the local HTTP API, MCP block, optional external A
 | Model alias | `external_asr_model` | empty | model id / alias | Sent as `model` in `POST /v1/audio/transcriptions`; empty sends `whisper-1` so VoiceStudio routes to its active engine. |
 | File timeout | `external_asr_timeout_s` | `60` | 5–600 seconds | Request deadline for file transcription (`config.json`). |
 | Dictation timeout | `external_asr_dictation_timeout_s` | `20` | 3–120 seconds | Request deadline for live dictation (`config.json`). |
+
+<a id="opencode"></a>
 
 ### Smart text cleanup via AI (OpenCode)
 
@@ -116,6 +128,14 @@ The **Connection** tab groups the local HTTP API, MCP block, optional external A
 
 Discovery accepts loopback `http://` registrations only, verifies `GET /api/info` with HTTP Basic auth (user `opencode`) and checks `pid` (and `version` when present); passwords and `Authorization` headers are never logged. Generation calls `POST /api/experimental/generate/text`, falls back to `/api/experimental/generate` and `/api/generate` only on an untagged HTTP 404 within the same deadline, and retries once on transient `Model not found` / `Model unavailable` errors. The **Check OpenCode** button verifies the running service and prints its version and default model ID.
 
+<a id="preview"></a>
+
+### Output transform preview
+
+The preview box inside **Settings -> Connection** runs the active post-recognition pipeline (including the current draft OpenCode settings) on a sample phrase and displays the resulting text and applied stages without pasting it into another window.
+
+<a id="annotate"></a>
+
 ### Dictation with pointer & screenshot
 
 | Setting | Key | Default | Values | Effect |
@@ -126,6 +146,8 @@ Discovery accepts loopback `http://` registrations only, verifies `GET /api/info
 | Vision summary | `annotate_use_opencode_vision` | `false` | `true` / `false` | Off by default so clipboard mode pastes strictly the image and your text. When `true`, sends the image via OpenCode V2 session API (`opencode-go/muse-ember-1.1`) for a brief visual description. |
 | Max saved files | `annotate_max_files` | `50` | integer | Automatic count cap for PNG captures in `file` mode (`config.json`). |
 | Max file age | `annotate_max_age_days` | `7` | days | Automatic age pruning for PNG captures in `file` mode (`config.json`). |
+
+<a id="meetings"></a>
 
 ## Meetings
 
@@ -139,6 +161,11 @@ The **Meetings** tab configures opt-in dual-stream call recording without a bot 
 | Keep raw audio | `meetings_save_audio` | `false` | `true` / `false` | Opt-in saving of raw `you.wav` and `them.wav` tracks alongside transcripts. |
 | Notes writer | `meetings_writer` | `local` | `local`, `opencode`, `off` | `local` builds heuristic chapters and summary offline; `opencode` uses your configured OpenCode V2 service; `off` skips note generation. |
 | Legacy LLM flag | `meetings_llm_enabled` | `false` | `true` / `false` | Legacy mirror kept in sync with `meetings_writer == "opencode"`. |
+
+<a id="system"></a>
+<a id="paste"></a>
+<a id="startup"></a>
+<a id="updates"></a>
 
 ## System
 
@@ -170,12 +197,16 @@ These keys live in `config.json`; the settings window has no separate tab for th
 | Batched long files | `file_batched` | `true` | `true` / `false` | Files at or above 60 seconds use the batched inference path. |
 | Batch size | `file_batch_size` | `8` | 1–16 | Blocks per batched pass. |
 
+<a id="hook"></a>
+
 ## Automation
 
 | Setting | Key | Default | Values | Effect |
 |---|---|---|---|---|
 | Hook command | `hook_command` | empty | a command line | Receives recognized text on stdin, without a shell. |
 | Hook timeout | `hook_timeout_s` | `5` | 1–30 seconds | How long the hook may run. A timeout is logged as a status. |
+| <a id="transform"></a>Transform command | `transform_command` | empty | a command line | Optional command that reads recognized text on stdin and writes replacement text to stdout, without a shell. |
+| Transform timeout | `transform_timeout_s` | `5` | 1–30 seconds | How long the transform command may run before falling back to the original text. |
 | Voice actions | `actions` | empty | up to 200 entries | `{trigger, kind}` with `kind` `command`, `model` or `agent`; `model` needs `model`, `agent` needs `command`. A whole phrase, matched after the dictionary and snippets, runs the action instead of being inserted; a failed command still inserts the phrase and logs the exit code. |
 
 ## Where settings live

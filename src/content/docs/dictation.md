@@ -61,19 +61,19 @@ A drafted doubtful phrase also offers **Recognize more precisely**: the same rec
 
 Text cleanup is opt-in (`text_cleanup`, off by default). When on, it runs after the dictionary, text rules and snippets, so both the draft and the insertion get the cleaned text:
 
-- numbers and dates are written as digits for Russian and English ("двадцать три рубля" → "23 рубля");
-- filler words — "эээ", "ну", "как бы", "um", "you know" — are removed where it is safe, never inside a word;
+- numbers and dates are written as digits for Russian and English ("twenty-three dollars" → "23 dollars");
+- filler words — "um", "uh", "you know" — are removed where it is safe, never inside a word;
 - a capital letter starts the text and each sentence after `. ! ? …` or a line break;
 - protected fragments stay byte for byte: `snake_case`, `camelCase`, dotted paths, URLs, e-mail addresses, Windows paths and text in backticks.
 
-Punctuation is not rewritten: it still comes from the active engine. A small single numeral outside a recognized phrase may stay as words ("пять рублей"), and there is no settings tab yet — the key lives in `config.json`.
+Punctuation is not rewritten: it still comes from the active engine. A small single numeral outside a recognized phrase may stay as words ("five dollars"), and there is no settings tab yet — the key lives in `config.json`.
 
 ## Smart cleanup & voice rewrite (OpenCode V2)
 
 Opt-in (`opencode_enabled: false` by default). Sends only the recognized text to a model already configured in your running loopback OpenCode V2 service (never launches OpenCode; fails open on error or timeout). Bare model IDs prefer the OpenCode Go subscription (`opencode-go`, e.g. `opencode-go/muse-ember-1.1`) ahead of `openrouter` and `opencode`:
 
 - **Short dictations stay instant** (`opencode_min_words: 5`; `0` always rewrites).
-- **Voice rewrite command** (`opencode_voice_rewrite: true`): a trailing instruction such as `rewrite this ...` or Russian `перепиши это ...` splits off as a one-shot rewrite directive and bypasses `opencode_min_words`.
+- **Voice rewrite command** (`opencode_voice_rewrite: true`): a trailing instruction such as `rewrite this ...` splits off as a one-shot rewrite directive and bypasses `opencode_min_words`.
 - **Agent prompt mode** (`opencode_mode: "agent_prompt"` vs `"cleanup"`): shapes dictation into a concise coding-agent prompt; overridable per app profile.
 - **Style guide file** (`opencode_style_file`): appends a local `.md` / `.txt` writing guide (capped at 16 KB).
 
@@ -183,6 +183,82 @@ Every 30-second window of a long take now carries the dictionary terms through t
 - Model missing: [Models and languages](/models/).
 
 Full symptom index: [Troubleshooting](/troubleshooting/).
+
+<a id="commands"></a>
+
+## Voice commands and format presets
+
+VibeForma separates voice shaping into three layers: **local offline rules** (`text_rules`), **OpenCode V2 modes and trailing rewrite triggers** (`opencode_mode`, `opencode_voice_rewrite`), and **whole-phrase custom actions** (`config.json → actions`).
+
+### OpenCode modes (`opencode_mode`)
+
+When OpenCode V2 post-processing is enabled (`opencode_enabled: true`), choose the default output shape with `opencode_mode`:
+
+| Mode | Output shape |
+|---|---|
+| `cleanup` (default) | Cleans phrasing, punctuation, and spoken flow while preserving original meaning and language. |
+| `agent_prompt` | Turns speech into a structured coding-agent prompt containing **only spoken sections**: `Goal`, `Constraints`, `Done criteria`, and `Open questions`. |
+
+You can override `opencode_mode` per app profile so IDE windows receive structured prompts while chat windows stay conversational.
+
+### Trailing voice rewrite triggers (`opencode_voice_rewrite = true`)
+
+Place a rewrite trigger at the end of a phrase after punctuation (`. ! ? ; : —` or `, `). VibeForma splits it off as a one-shot directive and **bypasses `opencode_min_words`**:
+
+- **4 base triggers:**
+  - `rewrite this`
+  - `rephrase this`
+  - `make this`
+  - `format this`
+- **6 direct prompt phrases:**
+  - `turn this into a prompt`
+  - `convert this into a prompt`
+  - `make this a prompt`
+  - `in prompt format`
+  - `format as a prompt`
+  - `as a prompt`
+
+### Ready-to-use format presets
+
+Say any of these 6 tails at the end of your dictation to shape the result in one pass:
+
+| Spoken tail (example) | Expected output shape |
+|---|---|
+| `... . Format this as a prompt for an agent` | Structures dictation into `Goal`, `Constraints`, `Done criteria`, `Open questions` |
+| `... . Turn this into a prompt` | Shorter alias for `agent_prompt` formatting |
+| `... . In prompt format` | Direct prompt-format suffix |
+| `... . Rewrite this shorter` | Condenses the dictation to the main point |
+| `... . Format this as a bullet list` | Turns spoken thoughts into bullet points |
+| `... . Rephrase this politely` | Softens tone for messages or email |
+
+### Local offline rules (`text_rules`)
+
+These rules run locally without OpenCode or a network call:
+
+- **5 self-corrections** (rolls back what was just said and keeps the corrected wording):
+  - `no, more precisely`
+  - `I mean, no`
+  - `well, actually`
+  - `sorry, I meant`
+  - `or rather`
+- **4 spoken list families** (assembles items into a numbered list):
+  - `one, ... two, ... three`
+  - `first, ... second, ... third`
+  - `firstly ... secondly ... thirdly`
+  - `item one ... item two ... item three`
+
+### Custom voice actions (`config.json → actions`)
+
+For deterministic triggers that should never be inserted as text, configure `actions` in `config.json`:
+
+| Field / kind | Behavior |
+|---|---|
+| Exact whole-phrase `trigger` | Matched after dictionary and snippets; must equal the entire spoken phrase so it never fires mid-sentence. |
+| `command` | Runs `hook_command` (or the item's own `command`) with the text on stdin, without a shell. |
+| `model` | Switches the active recognition model after the phrase ends. |
+| `agent` | Launches the item's dedicated `command`. |
+
+See [Voice actions](#voice-actions) above for a full JSON snippet.
 
 ## Where to go next
 

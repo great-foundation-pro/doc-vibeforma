@@ -251,6 +251,11 @@ export default defineConfig({
               link: '/file-transcription',
             },
             {
+              label: 'Meetings',
+              translations: { ru: 'Встречи' },
+              link: '/meetings',
+            },
+            {
               label: 'Dictionary',
               translations: { ru: 'Словарь' },
               link: '/dictionary',

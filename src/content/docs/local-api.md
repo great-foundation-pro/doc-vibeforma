@@ -9,6 +9,8 @@ This is the technical bridge for editors, scripts and agents — the surface For
 
 One listener publishes three entries: `/v1` answers with the dictation engine from settings, `/whisper/v1` always with Whisper and `/gigaam/v1` always with GigaAM; the model is a setting on all three.
 
+<a id="forms"></a>
+
 ## Enable the API
 
 1. Open **Settings → Connection** (the block moved there from System).
@@ -19,6 +21,8 @@ One listener publishes three entries: `/v1` answers with the dictation engine fr
 ![The API block: the token, the port, the switch and the copy buttons. The screenshot was taken before the block moved to the Connection tab.](../../assets/docs/app/settings-system-en.png)
 
 If the token is missing, the server does not start. The failure is fail-closed: no token, no listener.
+
+<a id="ai"></a>
 
 ## Address and port
 

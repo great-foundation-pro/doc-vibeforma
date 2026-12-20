@@ -13,6 +13,8 @@ VibeForma handles them in two stages: terms travel as `hotwords` into every 30-s
 ![The Dictionary tab with term-to-replacement pairs and the concepts map.](../../assets/docs/app/settings-dictionary-en.png)
 
 *Settings → Dictionary: recognition terms, replacements and the concepts map.*
+<a id="terms"></a>
+
 ## Terms and replacements
 
 A dictionary entry is a pair: **term → replacement**.
@@ -31,6 +33,8 @@ The term is what VibeForma listens for; the replacement is what appears in the t
 - A term is passed through the engine's `hotwords` parameter on every 30-second window, so a word said near the end of a long take is still biased. The same path serves dictation, live partials and file transcription.
 - The **replacement** form is the one used as a hotword, not the term as typed. A pair `vibe forma → VibeForma` teaches the model the spelling you want.
 - Up to 223 tokens are selected by the frequency of corrections in `corrections.json`: the terms you correct most often go first, and a term that does not fit is skipped whole rather than cut mid-word. Your own `hotwords` entries are taken before the dictionary terms.
+
+<a id="profiles"></a>
 
 ## Application profiles
 
@@ -74,6 +78,8 @@ The one-pass rule prevents loops: a pair that maps `API` to `интерфейс`
 4. Save with `Ctrl+S`.
 
 Entries can be edited and removed individually. Import and export move the whole dictionary as JSON, which makes a dictionary portable between machines.
+
+<a id="frequent"></a>
 
 ## Learning from corrections
 
