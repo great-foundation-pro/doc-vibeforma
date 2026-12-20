@@ -70,6 +70,9 @@ The **Reset** button restores default settings but keeps the model, the dictiona
 The change is protected:
 
 - An invalid combination is not saved.
+- A bare printable key or `Shift`+letter is refused so global dictation cannot swallow normal typing (function keys `F1`–`F24`, `Pause`, `Scroll Lock`, `Print Screen`, `Menu`, and `Insert` are allowed standalone).
+- Common editing shortcuts (`Ctrl+A`, `Ctrl+C`, `Ctrl+V`, `Ctrl+X`, `Ctrl+Z`, `Ctrl+Y`, `Ctrl+S`) show a warning.
+- The screenshot hotkey goes through the same validation and must differ from the dictation hotkey.
 - The new listener starts before the old one stops.
 - If the new listener fails, the previous combination stays and a visible notification explains what happened.
 

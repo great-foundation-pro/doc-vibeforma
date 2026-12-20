@@ -7,6 +7,23 @@ This page summarizes the user-facing changes in VibeForma releases. Release note
 
 VibeForma recognizes speech with two engines: **Whisper** — the primary engine and the default — and **GigaAM**, a second engine that works on the CPU: `v4_rnnt` and `v4_ctc` for Russian and English, and Multilingual-v2 for 21 languages. GigaAM arrived in 0.5.13, and every release since keeps both.
 
+## 0.7.3 — 20 December 2026
+
+Audit hardening release: visible download error handling with 60 s network timeout, resilient CLI/tray signal watcher, safe screenshot folder pruning, corrupt `config.json` backup and per-key type recovery, atomic multi-format file output validation, stricter global hotkey validation, quoted `--flag="a b"` hook parsing, a new direct prompt voice trigger, and refreshed `v0.7.3` README screenshots.
+
+### Added
+- **New direct prompt voice trigger (`app/opencode_client.py`, `app/locales/`).** Added `"format this as a prompt"` / `"оформи это как промпт"` as the 7th direct prompt phrase (EN/RU parity: 861/861 keys).
+- **Corrupt config backup & per-key coercion (`app/config.py`).** An unreadable `config.json` is backed up to `config.json.corrupt` before defaults can overwrite it; wrongly typed numeric/boolean values fall back per key; failed saves remove their `.tmp` file.
+- **History-off confirmation (`app/settings_window.py`).** Disabling history now asks for confirmation before clearing local entries.
+
+### Fixed
+- **Model download errors & timeouts (`app/model_store.py`, `app/gigaam/__init__.py`, `app/vibeforma/settings_ops.py`).** Added a 60 s socket timeout; network failures (`URLError`, `HTTPError`, timeouts, resets) now end in a visible error instead of hanging.
+- **Signal watcher resilience (`app/vibeforma/app.py`).** A failing callback no longer stops the `--toggle` / `--cancel` / show-panel event watcher.
+- **Screenshot folder pruning (`app/annotate.py`).** `prune_old_captures` removes only VibeForma's own `<prefix>-YYYYMMDD-HHMMSS-mmm.png` files and leaves unrelated PNGs untouched.
+- **Global hotkey validation (`app/onboarding.py`, `app/settings_window.py`).** Bare printable keys and `Shift`+letter combos are refused; editing shortcuts (`Ctrl+A/C/V/X/Z/Y/S`) warn; the screenshot hotkey is validated and must differ from the dictation hotkey.
+- **File jobs & hook parsing (`app/file_jobs.py`, `app/hook.py`).** All output destinations are checked before writing (no half sets); upload temp copies are deleted after the worker joins; idle poll relaxed to 0.25 s; `split_command` preserves Windows backslashes and strips quotes on `--flag="a b"` without splitting inside quotes.
+- **Settings, meetings, HUD, tray, HTTP & MCP (`app/settings_window.py`, `app/meetings_ui.py`, `app/meeting_notes.py`, `app/hud.py`, `app/vibeforma/actions.py`, `app/vibeforma/http_api.py`, `app/vibeforma/mcp_server.py`, `app/stats.py`).** Settings checks/preview and meeting notes always resolve; meeting summary samples the whole transcript; HUD silence warning applies only to mic takes with rate-limited error logs; tray highlights one input device; truncated uploads return 400; MCP echoes supported protocol versions; `stats.json` writes use a unique `.tmp` name; private `user32` handles per module (`annotate`, `winfx`, `insert`); `Image.open` handles closed; dead `wget` helpers removed from `gigaam/utils.py`.
+
 ## 0.7.2 — 20 December 2026
 
 Dark-card Settings redesign with the colorful particle-orbital brand mark, two independent hoverable engine switcher cards with a green `ACT` badge, a compact single-row 3-column animated telemetry strip (`CPU` | `RAM` | `GPU` + VRAM), hidden redundant "up to date" banner, freely draggable screenshot annotation editor, Russian annotation localization fix, and corrected default VoiceStudio URL in the installer.

@@ -210,7 +210,8 @@ Place a rewrite trigger at the end of a phrase after punctuation (`. ! ? ; : —
   - `rephrase this`
   - `make this`
   - `format this`
-- **6 direct prompt phrases:**
+- **7 direct prompt phrases:**
+  - `format this as a prompt`
   - `turn this into a prompt`
   - `convert this into a prompt`
   - `make this a prompt`

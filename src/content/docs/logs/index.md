@@ -9,6 +9,7 @@ It is not the log files of the VibeForma application: those are local files of t
 
 ## Entries
 
+- [2026-12-20 — VibeForma v0.7.3: audit hardening and real HTTP 404](/logs/2026-12-20-v073/)
 - [2026-12-20 — VibeForma v0.7.2: dark-card redesign, dual engine cards and live telemetry](/logs/2026-12-20-v072/)
 - [2026-12-20 — VibeForma v0.7.1: redesigned installer wizard and onboarding](/logs/2026-12-20-v071/)
 - [2026-12-20 — VibeForma v0.7.0 redesign, CLI and transforms](/logs/2026-12-20-v070/)
