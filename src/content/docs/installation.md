@@ -15,7 +15,9 @@ Open PowerShell and run:
 irm https://github.com/FormaMindPro/vibeforma/releases/latest/download/install.ps1 | iex
 ```
 
-The script finds Python, downloads the latest released build, installs it, downloads the chosen models and starts the service.
+The script finds Python, downloads the latest released build, installs it, downloads the chosen models and starts the service. If Python 3.10+ is not found, `install.ps1` prints a ready-to-copy `winget install Python.Python.3.12` command alongside the `python.org` link.
+
+During installation, the console prints concise `[i/N]` step progress while full verbose traces stay in `%LOCALAPPDATA%\VibeForma\logs\install.log`.
 
 Only released builds are installed. If there is no release archive, the bootstrap stops with a reason instead of silently substituting the `main` branch.
 
@@ -77,7 +79,14 @@ An installation is not a sequence of unrelated writes:
 
 ## Choosing a model
 
-The installer window shows one dropdown per engine — Whisper: `large-v3`, `large-v3-turbo`, `medium`, `small`; GigaAM: `v4_rnnt`, `v4_ctc`, `multilingual_v2_rnnt` — with "Do not download" in each list, plus the default microphone and the recognition language. `large-v3-turbo` and `v4_rnnt` are preselected on any machine; on a CPU-only machine the window recommends `small` without changing the tick. Both lists empty is refused: at least one model of either engine is required. Leaving Whisper out is a legal setup — the active engine becomes GigaAM — and so is leaving GigaAM out. On an existing installation the model from `config.json` is kept.
+The installer window (redesigned in **0.7.1** in the dark card style with the orbital icon and an inline `?` help link) shows one dropdown per engine — Whisper: `large-v3`, `large-v3-turbo`, `medium`, `small`; GigaAM: `v4_rnnt`, `v4_ctc`, `multilingual_v2_rnnt` — with "Do not download" in each list, live download-size badges, the default microphone, and the recognition language.
+
+Two setup shortcuts were added in **0.7.1**:
+
+- **Use VoiceStudio (do not download Whisper)** — reveals an inline `external_asr_url` field (for example `http://127.0.0.1:3900`) and skips downloading local Whisper weights.
+- **Add `vibeforma` command to PATH** — appends the install folder to the user `HKCU\Environment\Path` (no administrator rights needed) so `vibeforma` works in any new terminal.
+
+`large-v3-turbo` and `v4_rnnt` are preselected on any machine; on a CPU-only machine the window recommends `small` without changing the tick. Both lists empty is refused: at least one model of either engine is required (or VoiceStudio as an external ASR endpoint). Leaving Whisper out is a legal setup — the active engine becomes GigaAM — and so is leaving GigaAM out. On an existing installation the model from `config.json` is kept.
 
 Since 0.5.14 the chosen model downloads without a console: the service runs under `pythonw`, the download no longer writes its progress bars to a stream that is not there, and the weights go into a temporary folder inside `models/` and become `models/<name>` only when the whole set is there — a failed download keeps the previous model and names the failure instead of leaving a half-model behind. GigaAM weights follow the same road, through the product's own store with a progress window and a Cancel button. A local model folder that turns out unusable is downloaded again instead of being loaded. One model per engine stays on disk and two in total: a reinstall over two downloaded models refuses a third one by name and says what to delete.
 
@@ -97,9 +106,9 @@ It also registers the app in **Settings → Apps** without administrator rights.
 
 ## First run
 
-After installation, the service starts and the three-step assistant appears:
+After installation, the service starts and the three-step assistant appears (styled with the orbital icon, dark titlebar, rounded corners, a 3-segment progress bar, and an inline `?` help link):
 
-1. Interface and recognition language.
+1. Interface and recognition language *(skipped automatically when already chosen in the installer — with a back button on step 2 if you want to change it)*.
 2. Microphone with a live level and a test recording.
 3. Dictation hotkey, recorded by pressing the keys.
 

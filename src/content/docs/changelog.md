@@ -7,6 +7,18 @@ This page summarizes the user-facing changes in VibeForma releases. Release note
 
 VibeForma recognizes speech with two engines: **Whisper** — the primary engine and the default — and **GigaAM**, a second engine that works on the CPU: `v4_rnnt` and `v4_ctc` for Russian and English, and Multilingual-v2 for 21 languages. GigaAM arrived in 0.5.13, and every release since keeps both.
 
+## 0.7.1 — 20 December 2026
+
+Redesigned installer wizard and first-run onboarding: dark card model picker with live download-size badges, VoiceStudio preset (`external_asr_url`), user-scope `vibeforma` PATH option, quiet `[i/N]` console progress, `winget` hint on missing Python, and a streamlined 3-segment onboarding flow.
+
+### Added
+- **Installer VoiceStudio preset & PATH option (`install_env.py`, `install_system.py`, `install_steps.py`).** Added a "Use VoiceStudio (do not download Whisper)" option with inline `external_asr_url` input, a user-scope "Add `vibeforma` command to PATH" checkbox (`HKCU\Environment\Path`), and `installer_configured` persistence across installs.
+- **`winget` hint on missing Python (`install.ps1`).** Prints the ready-to-copy `winget install Python.Python.3.12` command alongside the `python.org` link when Python 3.10+ is not found.
+
+### Changed
+- **Redesigned model-selection dialog & quiet console progress (`install_env.py`, `install_steps.py`, `install.py`).** Dark card layout with the orbital icon, live download-size badges, inline `?` help link to `vibeforma.pro`, styled Install/Cancel buttons, and concise `[i/N]` step progress on stdout (full verbose traces stay in `install.log`).
+- **Streamlined first-run onboarding (`app/onboarding.py`).** Starts directly at the microphone check when the installer already configured the setup (with a back-to-language button), adding a 3-segment stepper bar, orbital brand icon, dark titlebar, rounded corners, and `?` help link.
+
 ## 0.7.0 — 20 December 2026
 
 Unified CLI, custom `stdin → stdout` text transforms, strict 1:1 EN/RU voice commands & direct prompt triggers, local JSONL phrase archive, inline `?` online-help links across Settings, grouped sidebar, redesigned annotation overlay with one-click window capture, polished translucent Meetings HUD, and new orbital app/tray icons.
