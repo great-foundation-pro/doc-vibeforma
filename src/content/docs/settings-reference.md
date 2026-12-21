@@ -147,6 +147,8 @@ The preview box inside **Settings -> Connection** runs the active post-recogniti
 | Max saved files | `annotate_max_files` | `50` | integer | Automatic count cap for PNG captures in `file` mode (`config.json`). |
 | Max file age | `annotate_max_age_days` | `7` | days | Automatic age pruning for PNG captures in `file` mode (`config.json`). |
 
+Since `v0.7.4`, the screenshot editor toolbar provides two actions: **✓ Copy** (`Enter`) pastes the image directly without starting the microphone (in `file` mode it saves the PNG and pastes the path/context; if focus moved away, the result stays in the clipboard), and **🎤 With mic** (`Ctrl+Enter`) starts voice dictation and pastes image + text together. Pressing `Esc` or finishing with no speech clears the pending screenshot so it never leaks into the next take.
+
 <a id="meetings"></a>
 
 ## Meetings

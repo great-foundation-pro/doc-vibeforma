@@ -48,7 +48,7 @@ The microphone button starts a recording without the hotkey. Beside it sits a cr
 
 ![Screenshot and drawing editor with pen, highlight box, vector arrow, numbered points, colors, 2/4/7 px stroke widths, undo, and Done button.](../../assets/docs/app/annotate-editor-en.png)
 
-*Two-step screenshot & drawing editor: one-click window capture (or drag for a region), rounded pill toolbar with 2/4/7 px stroke widths, speak your note, and paste directly via Windows `CF_DIB` clipboard.*
+*Two-step screenshot & drawing editor: one-click window capture (or drag for a region), rounded pill toolbar with 2/4/7 px stroke widths, **✓ Copy** (`Enter`) to paste the image directly without recording (or keep it in the clipboard if focus moved), and **🎤 With mic** (`Ctrl+Enter`) to add a voice note and paste via Windows `CF_DIB` clipboard.*
 
 | Action | What it does |
 |---|---|

@@ -7,6 +7,16 @@ This page summarizes the user-facing changes in VibeForma releases. Release note
 
 VibeForma recognizes speech with two engines: **Whisper** — the primary engine and the default — and **GigaAM**, a second engine that works on the CPU: `v4_rnnt` and `v4_ctc` for Russian and English, and Multilingual-v2 for 21 languages. GigaAM arrived in 0.5.13, and every release since keeps both.
 
+## 0.7.4 — 22 December 2026
+
+Screenshot editor quality-of-life update: paste an annotated screenshot directly without starting the microphone, or keep the voice dictation flow, plus cleanup of pending captures on cancel or silence.
+
+### Added
+- **Two action buttons in the screenshot editor (`app/annotate.py`, `app/vibeforma/service.py`, `app/locales/`).** The toolbar now offers **✓ Copy** (`Enter`) to immediately paste the annotated screenshot without starting a recording (or save the PNG and insert its path/context in `file` mode; if focus moved away, it stays in the clipboard) and **🎤 With mic** (`Ctrl+Enter`) for the existing screenshot + voice dictation flow.
+
+### Fixed
+- **Pending screenshot cleanup (`app/vibeforma/service.py`).** Cancelling a recording with `Esc` or stopping with no speech now clears `_pending_annotate` so an earlier screenshot never leaks into the next dictation.
+
 ## 0.7.3 — 20 December 2026
 
 Audit hardening release: visible download error handling with 60 s network timeout, resilient CLI/tray signal watcher, safe screenshot folder pruning, corrupt `config.json` backup and per-key type recovery, atomic multi-format file output validation, stricter global hotkey validation, quoted `--flag="a b"` hook parsing, a new direct prompt voice trigger, and refreshed `v0.7.3` README screenshots.
