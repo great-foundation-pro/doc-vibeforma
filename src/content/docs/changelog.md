@@ -7,6 +7,15 @@ This page summarizes the user-facing changes in VibeForma releases. Release note
 
 VibeForma recognizes speech with three engines: **Whisper** — the primary engine and the default — **GigaAM**, a second engine that works on the CPU (`v4_rnnt` and `v4_ctc` for Russian and English, and Multilingual-v2 for 21 languages), and **TinyASR (Telegram)**, an ultra-fast zero-PyTorch CPU engine (`dkaraush/tinyasr`, Apache-2.0, quantized INT4 Zipformer). GigaAM arrived in 0.5.13, and TinyASR arrived in 0.7.5.
 
+## 0.7.6 — 29 December 2026
+
+Polish update for TinyASR: automatic paragraph breaks on long dictations and file transcriptions via `tinypar.tpar`, a direct inline `?` help link in Settings, and a one-click OpenCode post-processing toggle in the system tray.
+
+### Added
+- **Automatic paragraph breaks for TinyASR (`tinypar.tpar`, ~700 KB).** Long TinyASR dictations and file transcriptions (`>300` characters) are now automatically split into readable paragraphs using `tinypar.tpar`, fetched automatically alongside `silero_vad.onnx`.
+- **Inline `?` help link for TinyASR in Settings (`help_key="model_tinyasr"`).** Opens the TinyASR reference directly at [`models/#tinyasr`](/models/#tinyasr) (and `/ru/models/#tinyasr` in Russian UI).
+- **One-click OpenCode tray toggle (`tray.opencode`).** Flip between instant raw dictation (`~0.10 s`) and LLM cleanup right from the system tray without opening Settings.
+
 ## 0.7.5 — 29 December 2026
 
 Adds a third local ASR engine — **TinyASR (Telegram)** — powered by a precompiled pure-Rust DLL with zero Python dependencies, plus a one-click OpenCode post-processing toggle in the system tray.

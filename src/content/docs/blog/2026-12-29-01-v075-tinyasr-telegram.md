@@ -52,9 +52,17 @@ Whether you work on a thin-and-light laptop without a discrete GPU or just want 
 
 ## Second feature: one-click OpenCode toggle in the system tray
 
-We also added a **one-click OpenCode post-processing toggle right in the system tray**, letting you switch between **instant raw dictation** and **LLM cleanup** without ever opening Settings.
+We also added a **one-click OpenCode post-processing toggle right in the system tray** (`tray.opencode`), letting you switch between **instant raw dictation (~0.10 s)** and **LLM cleanup** without ever opening Settings.
 
 Sending a quick message in chat? Flip OpenCode off and get punctuated text in 0.10 seconds. Dictating a longer note or email? Turn LLM cleanup back on with a single click from the tray icon.
+
+## Quick follow-up in v0.7.6: automatic paragraphs & inline help
+
+Before the champagne even had time to go flat, we shipped **v0.7.6** right on top of 0.7.5 with three small touches that make TinyASR feel effortlessly finished:
+
+- **Automatic paragraph breaks via `tinypar.tpar` (~700 KB).** Whenever you dictate a long note or transcribe a longer file (`>300` characters), TinyASR now breaks that wall of text into clean, readable paragraphs automatically — no extra setup, since `tinypar.tpar` is fetched right alongside `silero_vad.onnx`.
+- **Direct inline `?` help link for TinyASR in Settings.** Tap the little `?` beside TinyASR (`help_key="model_tinyasr"`) and jump straight to the [TinyASR guide](/models/#tinyasr) (or `/ru/models/#tinyasr` in Russian).
+- **One-click OpenCode tray toggle (`tray.opencode`).** Instant raw speed (~0.10 s) when you want it, full LLM polish when you don't — still just one click away in the system tray.
 
 ## Happy New Year!
 
@@ -68,4 +76,4 @@ On Windows 10/11, install or update in one command:
 powershell -c "irm https://github.com/FormaMindPro/vibeforma/releases/latest/download/install.ps1 | iex"
 ```
 
-Full release notes live in the [Changelog](/changelog/) and on [GitHub Releases](https://github.com/FormaMindPro/vibeforma/releases/tag/v0.7.5).
+Full release notes live in the [Changelog](/changelog/) and on [GitHub Releases](https://github.com/FormaMindPro/vibeforma/releases/tag/v0.7.6).

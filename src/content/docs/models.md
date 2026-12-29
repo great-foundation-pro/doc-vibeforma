@@ -44,7 +44,7 @@ Measured CPU performance with `en-ru-uk`:
 - `test_ru.wav` (`12.48 s`): `118.8 ms` (`~105×` realtime)
 - Live `45 s` RU+EN dictation: `0.10 s` stop-to-ready latency (RTF `0.04`)
 
-Built-in capabilities include Silero VAD, punctuation, capitalization, word timestamps, streaming partials, hotwords context biasing (`set_context`), and file mode (`TinyASRFiles`) with a `~2–3 MiB` RAM sliding window. TinyASR is also integrated into the doctor check and exposes the pinned HTTP API endpoint `/tinyasr/v1` (supporting `json`, `text`, `srt`, `vtt`, and `verbose_json`).
+Built-in capabilities include Silero VAD, punctuation, capitalization, automatic paragraph breaks for long dictations and file transcriptions (`>300` characters) via `tinypar.tpar` (`~700 KB`, fetched automatically alongside `silero_vad.onnx`, added in 0.7.6), word timestamps, streaming partials, hotwords context biasing (`set_context`), and file mode (`TinyASRFiles`) with a `~2–3 MiB` RAM sliding window. TinyASR has its own inline `?` help link in **Settings → Model & language** (`help_key="model_tinyasr"` → `models/#tinyasr`), is integrated into the doctor check, and exposes the pinned HTTP API endpoint `/tinyasr/v1` (supporting `json`, `text`, `srt`, `vtt`, and `verbose_json`).
 
 <a id="gigaam"></a>
 
