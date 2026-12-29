@@ -1,9 +1,9 @@
 ---
 title: Models and languages
-description: The two recognition engines — Whisper and GigaAM — their models, how to switch them without a restart, and how the fixed recognition language works.
+description: The three recognition engines — Whisper, GigaAM, and TinyASR (Telegram) — their models, how to switch them without a restart, and how the fixed recognition language works.
 ---
 
-VibeForma has two speech engines. Whisper is the primary engine and the default; GigaAM ships with the install and runs on the CPU — `v4_rnnt` and `v4_ctc` for Russian and English, and Multilingual-v2 for 21 languages. Each engine keeps one model on disk (two in total), the app keeps the chosen model loaded for the lifetime of the service, and you choose the engine, the model and the recognition language — it guesses none of them.
+VibeForma has three speech engines. **Whisper** is the primary engine and the default; **GigaAM** ships with the install and runs on the CPU — `v4_rnnt` and `v4_ctc` for Russian and English, and Multilingual-v2 for 21 languages; **TinyASR (Telegram)** (added in 0.7.5) is an ultra-fast, zero-PyTorch CPU engine (`dkaraush/tinyasr`, Apache-2.0, quantized INT4 Zipformer) shipped as a standalone `1.13 MB` Rust DLL. Whisper and GigaAM each keep one model on disk (two in total), the app keeps the chosen model loaded for the lifetime of the service, and you choose the engine, the model and the recognition language — it guesses none of them.
 
 ![The Model & language tab with the active model, recognition language and interface language.](../../assets/docs/app/settings-model-en.png)
 
@@ -11,14 +11,40 @@ VibeForma has two speech engines. Whisper is the primary engine and the default;
 
 <a id="engine"></a>
 
-## Two engines
+## Three engines
 
-| Engine | Models | Languages | Role |
+| Engine | Models / packs | Languages | Role |
 |---|---|---|---|
+| TinyASR (Telegram) | 6 packs (`en-ru-uk` default, `en-es-it-pt`, `fr-de`, `zh`, `ja`, `ko`) | Bilingual/regional packs (en, ru, uk, es, it, pt, fr, de, zh, ja, ko) | Ultra-fast, zero-PyTorch CPU engine (`1.13 MB` pure-Rust DLL, ~30–38 MiB gz per pack). |
 | GigaAM | `v4_rnnt` (more accurate), `v4_ctc` (faster), `multilingual_v2_rnnt` | Russian and English on the v4 checkpoints; 21 languages on Multilingual-v2 | The second engine; works on the CPU. |
 | Whisper | `large-v3-turbo` (default), `large-v3`, `medium`, `small` | about 99 | The primary engine and the default for dictation; files, history re-recognition and the local API also use it where it is installed. |
 
-Choose the engine in **Settings → Model & language** → **Dictation engine** or in the tray's **Engine** submenu. The switch applies without a restart. The recognition menu follows the chosen GigaAM checkpoint; a language outside its set rolls dictation back to Whisper with a notice. Dictation, files and the local HTTP API run on the active engine and its model.
+Choose the engine in **Settings → Model & language** (three clickable engine cards) or in the tray's **Engine** submenu. The switch applies without a restart. The recognition menu follows the chosen GigaAM checkpoint or TinyASR pack; a language outside GigaAM's set rolls dictation back to Whisper with a notice. Dictation, files and the local HTTP API run on the active engine and its model.
+
+<a id="tinyasr"></a>
+
+## TinyASR (Telegram) packs
+
+Added in 0.7.5, **TinyASR** is based on `dkaraush/tinyasr` (Apache-2.0, quantized INT4 Zipformer). VibeForma ships a precompiled standalone `app/tinyasr/tinyasr.dll` (`1.13 MB`, pure Rust, zero Python dependencies) that runs on Python 3.10–3.14 without PyTorch or a GPU.
+
+Downloadable packs live under `models/tinyasr/` (typically `~30–38 MiB` gzipped), alongside `silero_vad.onnx` (`~1.9 MiB` gz):
+
+| Pack | Approximate size | Languages | Notes |
+|---|---|---|---|
+| `en-ru-uk` | 31.9 MiB gz | en, ru, uk | Default pack; handles RU+EN mixed dictation well. |
+| `en-es-it-pt` | ~30–38 MiB gz | en, es, it, pt | Western European pack. |
+| `fr-de` | ~30–38 MiB gz | fr, de | French and German pack. |
+| `zh` | ~30–38 MiB gz | zh | Chinese pack. |
+| `ja` | ~30–38 MiB gz | ja | Japanese pack. |
+| `ko` | ~30–38 MiB gz | ko | Korean pack. |
+
+Measured CPU performance with `en-ru-uk`:
+
+- Model load: `~0.14–0.16 s`
+- `test_ru.wav` (`12.48 s`): `118.8 ms` (`~105×` realtime)
+- Live `45 s` RU+EN dictation: `0.10 s` stop-to-ready latency (RTF `0.04`)
+
+Built-in capabilities include Silero VAD, punctuation, capitalization, word timestamps, streaming partials, hotwords context biasing (`set_context`), and file mode (`TinyASRFiles`) with a `~2–3 MiB` RAM sliding window. TinyASR is also integrated into the doctor check and exposes the pinned HTTP API endpoint `/tinyasr/v1` (supporting `json`, `text`, `srt`, `vtt`, and `verbose_json`).
 
 <a id="gigaam"></a>
 
@@ -64,6 +90,7 @@ When `external_asr_url` is set, the Whisper engine slot stays unlocked and label
 
 - **For dictation in most languages, choose Whisper.** It is the primary engine and the default; `large-v3-turbo` is the model to start with.
 - **For Russian dictation, GigaAM is the second engine to try.** It is made for Russian and English, works on the CPU, and Multilingual-v2 adds Kazakh, Kyrgyz, Uzbek, Belarusian, French, Spanish, German and more.
+- **For ultra-fast CPU dictation without PyTorch or a GPU, choose TinyASR (Telegram).** It loads in ~0.15 s, uses tiny `~30–38 MiB` packs (including `en-ru-uk` for RU+EN+UK), runs `~105×` realtime on CPU, and needs zero Python ML wheels. Compared to GigaAM (`464 MB`–`1.57 GB`, PyTorch CPU) and Whisper (`0.5`–`3.1 GB`, CUDA recommended), TinyASR is the lightest and fastest option on CPU.
 - **Start with `large-v3-turbo`.** It is the default for a reason: near-large quality at a fraction of the time.
 - **Choose `large-v3`** when accuracy matters more than latency and the machine can carry 3.1 GB.
 - **Choose `medium` or `small`** when memory, disk or CPU is limited, or when you dictate short phrases and want the lowest latency.

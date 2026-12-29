@@ -9,6 +9,7 @@ It is not the log files of the VibeForma application: those are local files of t
 
 ## Entries
 
+- [2026-12-29 — VibeForma v0.7.5: TinyASR (Telegram) engine and tray OpenCode toggle](/logs/2026-12-29-v075/)
 - [2026-12-22 — VibeForma v0.7.4: copy-only screenshot button](/logs/2026-12-22-v074/)
 - [2026-12-20 — VibeForma v0.7.3: audit hardening and real HTTP 404](/logs/2026-12-20-v073/)
 - [2026-12-20 — VibeForma v0.7.2: dark-card redesign, dual engine cards and live telemetry](/logs/2026-12-20-v072/)

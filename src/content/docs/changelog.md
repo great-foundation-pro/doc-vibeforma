@@ -5,7 +5,17 @@ description: User-facing changes in every VibeForma release — new features, fi
 
 This page summarizes the user-facing changes in VibeForma releases. Release notes are also published on the GitHub Releases page.
 
-VibeForma recognizes speech with two engines: **Whisper** — the primary engine and the default — and **GigaAM**, a second engine that works on the CPU: `v4_rnnt` and `v4_ctc` for Russian and English, and Multilingual-v2 for 21 languages. GigaAM arrived in 0.5.13, and every release since keeps both.
+VibeForma recognizes speech with three engines: **Whisper** — the primary engine and the default — **GigaAM**, a second engine that works on the CPU (`v4_rnnt` and `v4_ctc` for Russian and English, and Multilingual-v2 for 21 languages), and **TinyASR (Telegram)**, an ultra-fast zero-PyTorch CPU engine (`dkaraush/tinyasr`, Apache-2.0, quantized INT4 Zipformer). GigaAM arrived in 0.5.13, and TinyASR arrived in 0.7.5.
+
+## 0.7.5 — 29 December 2026
+
+Adds a third local ASR engine — **TinyASR (Telegram)** — powered by a precompiled pure-Rust DLL with zero Python dependencies, plus a one-click OpenCode post-processing toggle in the system tray.
+
+### Added
+- **TinyASR (Telegram) local ASR engine (`app/tinyasr/tinyasr.dll`, `dkaraush/tinyasr`, Apache-2.0).** Quantized INT4 Zipformer engine shipped as a standalone `1.13 MB` Rust library with zero Python dependencies, running on Python 3.10–3.14 without PyTorch or a GPU. On CPU, the default `en-ru-uk` pack loads in `~0.14–0.16 s`, decodes `test_ru.wav` (`12.48 s`) in `118.8 ms` (`~105×` realtime), and finishes a live `45 s` RU+EN dictation with `0.10 s` stop-to-ready latency (RTF `0.04`).
+- **6 downloadable model packs under `models/tinyasr/`.** `en-ru-uk` (default, `31.9 MiB` gz), `en-es-it-pt`, `fr-de`, `zh`, `ja`, and `ko`, paired with `silero_vad.onnx` (`~1.9 MiB` gz).
+- **Full engine integration.** Built-in Silero VAD, punctuation, capitalization, word timestamps, streaming partials, hotwords context biasing (`set_context`), file mode (`TinyASRFiles` with a `~2–3 MiB` RAM sliding window), a 3rd clickable engine card in Settings, a tray submenu, a doctor check, and the pinned HTTP API endpoint **`/tinyasr/v1`** (supporting `json`, `text`, `srt`, `vtt`, and `verbose_json`).
+- **One-click OpenCode tray toggle (`tray.opencode`).** Flip LLM post-processing cleanup on or off directly from the system tray without opening Settings.
 
 ## 0.7.4 — 22 December 2026
 

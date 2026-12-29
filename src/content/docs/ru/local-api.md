@@ -1,13 +1,13 @@
 ---
 title: Локальный API
-description: Необязательный loopback HTTP API — включение на вкладке «Подключение», токен, один слушатель с тремя входами (/v1, /whisper/v1, /gigaam/v1), /health, /capabilities, транскрибация файлов, API задач, лимиты и коды ответов.
+description: Необязательный loopback HTTP API — включение на вкладке «Подключение», токен, один слушатель с четырьмя входами (/v1, /whisper/v1, /gigaam/v1, /tinyasr/v1), /health, /capabilities, транскрибация файлов, API задач, лимиты и коды ответов.
 ---
 
 VibeForma может открыть небольшой HTTP API для локальных инструментов. По умолчанию он **выключен**. Когда он включён, он слушает только `127.0.0.1` и требует токен.
 
 Это технический мост для редакторов, скриптов и агентов — поверхность, которую FormaMind может использовать без облачного аккаунта. MCP-клиент может обойтись без сырого HTTP: в комплекте есть MCP-сервер (`mcp.cmd`), который оборачивает этот API, — см. [«ИИ-агенты и интеграции»](/ru/agents/).
 
-Один слушатель публикует три входа: `/v1` отвечает движком диктовки из настроек, `/whisper/v1` — всегда Whisper, `/gigaam/v1` — всегда GigaAM; модель на всех трёх берётся из настроек.
+Один слушатель публикует четыре входа: `/v1` отвечает движком диктовки из настроек, `/whisper/v1` — всегда Whisper, `/gigaam/v1` — всегда GigaAM, `/tinyasr/v1` — всегда TinyASR (Telegram, добавлен в 0.7.5); модель или пакет на всех четырёх берётся из настроек.
 
 <a id="forms"></a>
 
@@ -49,7 +49,8 @@ VibeForma может открыть небольшой HTTP API для лока�
   "active_model": "large-v3-turbo",
   "engines": [
     {"id": "whisper", "label": "Whisper", "default_model": "large-v3-turbo", "path": "/whisper/v1", "base_url": "http://127.0.0.1:8787/whisper/v1"},
-    {"id": "gigaam", "label": "GigaAM (RU/EN)", "default_model": "v4_rnnt", "path": "/gigaam/v1", "base_url": "http://127.0.0.1:8787/gigaam/v1"}
+    {"id": "gigaam", "label": "GigaAM (RU/EN)", "default_model": "v4_rnnt", "path": "/gigaam/v1", "base_url": "http://127.0.0.1:8787/gigaam/v1"},
+    {"id": "tinyasr", "label": "TinyASR (Telegram)", "default_model": "en-ru-uk", "path": "/tinyasr/v1", "base_url": "http://127.0.0.1:8787/tinyasr/v1"}
   ],
   "file_mode": true,
   "pipe": "\\\\.\\pipe\\VibeForma-you",
@@ -103,7 +104,7 @@ Authorization: Bearer <token>
 
 ### `GET /capabilities`
 
-Повторяет факты обнаружения для харнесса, не нашедшего `location.json`: `file_mode`, `word_timestamps`, `formats`, `models`, `languages`, `max_file_mb`, `max_file_s`, `max_sync_s`, `pipe`, `launcher`, `python`, `entry`, объявленные `prompt` и `clip_timestamps` и счётчики очереди — плюс общий `base_url` с `active_engine`, `active_model` и `engines[]`. У каждой записи движка есть `id`, `label`, `model`, `models`, `default_model`, `path` (`/whisper/v1` или `/gigaam/v1`), `base_url` (порт и этот путь), `languages`, `formats` и `word_timestamps`; `models[]` сообщает, что лежит на диске, но не предлагает выбор. Движок и модель — настройка по умолчанию, а не поле запроса. Пока ни один движок не загружен, отвечает `503`.
+Повторяет факты обнаружения для харнесса, не нашедшего `location.json`: `file_mode`, `word_timestamps`, `formats`, `models`, `languages`, `max_file_mb`, `max_file_s`, `max_sync_s`, `pipe`, `launcher`, `python`, `entry`, объявленные `prompt` и `clip_timestamps` и счётчики очереди — плюс общий `base_url` с `active_engine`, `active_model` и `engines[]`. У каждой записи движка есть `id`, `label`, `model`, `models`, `default_model`, `path` (`/whisper/v1`, `/gigaam/v1` или `/tinyasr/v1`), `base_url` (порт и этот путь), `languages`, `formats` и `word_timestamps`; `models[]` сообщает, что лежит на диске, но не предлагает выбор. Движок и модель — настройка по умолчанию, а не поле запроса. Пока ни один движок не загружен, отвечает `503`.
 
 ### `POST /transcribe`
 
@@ -119,7 +120,7 @@ Authorization: Bearer <token>
 | Частота | Не чаще одного запроса в секунду |
 | Состояние сервиса | Только когда сервис свободен; у диктовки приоритет |
 
-При успехе ответ несёт распознанный текст в JSON — от активного движка и его модели. Временный WAV с именем `_http_in_*.wav` создаётся в папке логов и удаляется при любом исходе. `?engine=` и `?model=` отклоняются по имени. Маршрут остаётся только на общей точке входа `/v1`; `/whisper/v1` и `/gigaam/v1` обслуживают файловый endpoint и API задач, но не `/transcribe`.
+При успехе ответ несёт распознанный текст в JSON — от активного движка и его модели. Временный WAV с именем `_http_in_*.wav` создаётся в папке логов и удаляется при любом исходе. `?engine=` и `?model=` отклоняются по имени. Маршрут остаётся только на общей точке входа `/v1`; `/whisper/v1`, `/gigaam/v1` и `/tinyasr/v1` обслуживают файловый endpoint и API задач, но не `/transcribe`.
 
 ### `POST /v1/audio/transcriptions`
 
@@ -137,7 +138,7 @@ OpenAI-совместимый файловый endpoint. Принимает mult
 | `word_timestamps` | Пословные таймкоды; принимается и написание OpenAI `timestamp_granularities[]=word` |
 | `clip_timestamps` | Диапазоны для расшифровки, например `12.5,30` |
 
-Endpoint всегда отвечает движком, который назван его адресом, и чекпоинтом этого движка и никогда не начинает скачивание. На `/v1` это движок из конфигурации; тот же маршрут под `/whisper/v1` или `/gigaam/v1` закрепляет движок, а чекпоинт по-прежнему берётся из настроек; модель в пути (`/whisper/<model>/v1`, `/gigaam/<model>/v1`) получает `400 model_not_selectable`. Отсутствующий или неготовый закреплённый движок отвечает именованным `409 engine_unavailable` или `503 engine_loading` с `engine` (и `reason`), а не подменой вторым движком; загружающийся закреплённый движок не морозит диктовку, а `/v1` продолжает отвечать, пока он грузится. Whisper принимает все пять форматов; GigaAM принимает `json` и `text`, игнорирует `prompt` и `temperature` и отклоняет `srt`, `vtt`, `verbose_json`, `word_timestamps` и `clip_timestamps` с `400 engine_option_unsupported`. Недоступный активный движок на `/v1` получает `409 engine_unavailable` с `engine` и `reason`, а не молчаливую подмену на Whisper.
+Endpoint всегда отвечает движком, который назван его адресом, и чекпоинтом этого движка и никогда не начинает скачивание. На `/v1` это движок из конфигурации; тот же маршрут под `/whisper/v1`, `/gigaam/v1` или `/tinyasr/v1` закрепляет движок, а чекпоинт по-прежнему берётся из настроек; модель в пути (`/whisper/<model>/v1`, `/gigaam/<model>/v1`, `/tinyasr/<pack>/v1`) получает `400 model_not_selectable`. Отсутствующий или неготовый закреплённый движок отвечает именованным `409 engine_unavailable` или `503 engine_loading` с `engine` (и `reason`), а не подменой вторым движком; загружающийся закреплённый движок не морозит диктовку, а `/v1` продолжает отвечать, пока он грузится. Whisper и **TinyASR** (`/tinyasr/v1`) принимают все пять форматов (`json`, `text`, `srt`, `vtt`, `verbose_json`); GigaAM принимает `json` и `text`, игнорирует `prompt` и `temperature` и отклоняет `srt`, `vtt`, `verbose_json`, `word_timestamps` и `clip_timestamps` с `400 engine_option_unsupported`. Недоступный активный движок на `/v1` получает `409 engine_unavailable` с `engine` и `reason`, а не молчаливую подмену на Whisper.
 
 Синхронный ответ останавливается на `file_max_sync_s` (по умолчанию 900 секунд). Более длинный файл получает `413` с `"job_endpoint": "/jobs"`. Ответ — сама расшифровка; файлов endpoint не пишет. `verbose_json` несёт чтения движка: `avg_logprob`, `no_speech_prob`, `compression_ratio` и `temperature` у каждого сегмента и `words[]` верхнего уровня с `probability`.
 
@@ -152,7 +153,7 @@ Endpoint всегда отвечает движком, который назва
 | `GET /jobs/<id>/result?format=txt` | Готовая расшифровка в `txt`, `json`, `srt` или `vtt` |
 | `DELETE /jobs/<id>` | Отменяет задачу |
 
-Задача идёт на движке того входа, куда её поставили: `/jobs` на `/v1` следует активному движку, `/whisper/v1/jobs` ставит задачу на Whisper, `/gigaam/v1/jobs` — на GigaAM, что бы ни говорила настройка, и никогда на поле запроса. Задача встаёт на паузу, пока идёт диктовка, и продолжается, когда сервис свободен. `GET /jobs/<id>/result` отвечает `409`, пока задача не готова. Плохой диапазон или промпт длиннее 1024 знаков возвращает `400`. На GigaAM очередь режет файл на 30-секундные окна, соблюдает пословные таймкоды и диапазоны, а плашки SRT/VTT режет по предложениям; задача, запросившая промпт, сообщает `prompt_unavailable` в `warnings[]` и идёт без него.
+Задача идёт на движке того входа, куда её поставили: `/jobs` на `/v1` следует активному движку, `/whisper/v1/jobs` ставит задачу на Whisper, `/gigaam/v1/jobs` — на GigaAM, `/tinyasr/v1/jobs` — на TinyASR, что бы ни говорила настройка, и никогда на поле запроса. Задача встаёт на паузу, пока идёт диктовка, и продолжается, когда сервис свободен. `GET /jobs/<id>/result` отвечает `409`, пока задача не готова. Плохой диапазон или промпт длиннее 1024 знаков возвращает `400`. На GigaAM очередь режет файл на 30-секундные окна, соблюдает пословные таймкоды и диапазоны, а плашки SRT/VTT режет по предложениям; задача, запросившая промпт, сообщает `prompt_unavailable` в `warnings[]` и идёт без него. На TinyASR файловый режим (`TinyASRFiles`) обрабатывает аудио со скользящим окном `~2–3 МиБ` ОЗУ и встроенным Silero VAD.
 
 ## Коды ответов
 
